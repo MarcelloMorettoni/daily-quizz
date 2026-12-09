@@ -2,37 +2,90 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Daily Quizzes</title>
-  <meta name="description" content="One multiple-choice question a day, from a topic you pick.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#00a86b">
+  <title>Daily Quizz</title>
+  <meta name="description" content="Study multiple-choice questions by topic, as many as you like, with illustrated explanations.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="bar">
-    <div class="wrap bar-in">
-      <a class="brand" href="./">Daily Quizzes</a>
-      <div class="stats" id="stats" aria-live="polite"></div>
+  <!-- Setup -->
+  <section class="screen" id="setup" aria-labelledby="setup-h">
+    <header class="hero">
+      <div class="wrap">
+        <h1 id="setup-h">Daily Quizz</h1>
+        <p class="sync" id="sync" aria-live="polite">Loading questions…</p>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <div class="block">
+        <div class="row-h">
+          <h2>Topics</h2>
+          <button type="button" class="textbtn" id="allTopics">Select all</button>
+        </div>
+        <div class="chips" id="topics" role="group" aria-label="Topics"></div>
+      </div>
+
+      <div class="block">
+        <h2>Questions</h2>
+        <div class="seg" id="count" role="group" aria-label="Questions per session">
+          <button type="button" data-v="10">10</button>
+          <button type="button" data-v="20">20</button>
+          <button type="button" data-v="50">50</button>
+          <button type="button" data-v="0">No limit</button>
+        </div>
+      </div>
+
+      <div class="block">
+        <div class="row-h">
+          <h2>Timer</h2>
+          <label class="switch"><input type="checkbox" id="timerOn" role="switch"><span aria-hidden="true"></span><b class="sr">Timer</b></label>
+        </div>
+        <div class="timer-set" id="timerSet">
+          <button type="button" class="step" id="secDown" aria-label="Fewer seconds">−</button>
+          <label class="secs"><input type="number" id="secs" min="5" max="600" step="5" inputmode="numeric"> <span>seconds per question</span></label>
+          <button type="button" class="step" id="secUp" aria-label="More seconds">+</button>
+        </div>
+        <div class="presets" id="presets"></div>
+      </div>
+
+      <div class="block opts">
+        <label class="check"><input type="checkbox" id="newFirst"> New questions first</label>
+        <label class="check"><input type="checkbox" id="missedOnly"> Only questions I missed <span id="missedCount" class="mut"></span></label>
+      </div>
+
+      <p class="avail" id="avail"></p>
+      <button type="button" class="primary" id="start">Start</button>
+
+      <details class="stats-box" id="statsBox">
+        <summary>My progress</summary>
+        <div id="stats"></div>
+        <button type="button" class="textbtn danger" id="reset">Reset progress</button>
+      </details>
     </div>
-  </header>
+  </section>
 
-  <main class="wrap">
-    <section aria-labelledby="pick-h">
-      <h1 id="pick-h">Pick today's topic</h1>
-      <p class="date" id="date"></p>
-      <div class="topics" id="topics" role="list"></div>
-    </section>
+  <!-- Question -->
+  <section class="screen" id="quiz" hidden>
+    <div class="qbar">
+      <div class="wrap qbar-in">
+        <button type="button" class="iconbtn" id="quit" aria-label="End session">✕</button>
+        <span class="prog" id="prog"></span>
+        <span class="score" id="score"></span>
+      </div>
+      <div class="tbar" id="tbar" hidden><i id="tfill"></i></div>
+    </div>
 
-    <section class="card" id="quiz" hidden aria-live="polite">
+    <div class="wrap qwrap">
       <div class="meta">
         <span id="qTopic"></span>
-        <span id="qLabel"></span>
         <span class="diff" id="qDiff"></span>
+        <span class="tleft" id="tleft" hidden></span>
       </div>
-      <h2 id="qText"></h2>
+      <h2 class="qtext" id="qText"></h2>
       <ol class="opts" id="opts"></ol>
+
       <div class="result" id="result" hidden>
         <p class="verdict" id="verdict"></p>
         <p id="expl"></p>
@@ -44,24 +97,36 @@
         </details>
         <p class="tags" id="tags"></p>
       </div>
-      <div class="actions">
-        <button type="button" id="another" class="ghost">Another question</button>
-        <button type="button" id="today" class="ghost" hidden>Back to today's question</button>
-        <button type="button" id="missedBtn" class="ghost" hidden aria-expanded="false" aria-controls="missed"></button>
-      </div>
-      <div class="missed" id="missed" hidden>
-        <h3>Questions you missed in this topic</h3>
-        <ul id="missedList"></ul>
-      </div>
-      <p class="hint">Keys 1 to 4 or A to D answer, N gives another question, E opens the full explanation.</p>
-    </section>
+    </div>
 
-    <p class="err" id="err" hidden></p>
-  </main>
+    <div class="dock" id="dock" hidden>
+      <div class="wrap"><button type="button" class="primary" id="next">Next question</button></div>
+    </div>
+  </section>
 
-  <footer class="wrap foot">
-    Questions live in <code>topics/*.json</code>. Today's question for each topic is the same for everyone and cycles through the set without repeats.
-  </footer>
+  <!-- Results -->
+  <section class="screen" id="done" hidden>
+    <header class="hero">
+      <div class="wrap">
+        <h1 id="doneTitle">Session done</h1>
+        <p class="big" id="doneScore"></p>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="byTopic" id="byTopic"></div>
+      <div class="block" id="doneMissedBox">
+        <h2>Missed this session</h2>
+        <ul class="mlist" id="doneMissed"></ul>
+      </div>
+      <div class="btns">
+        <button type="button" class="primary" id="again">Study again</button>
+        <button type="button" class="ghost" id="retry">Retry the ones I missed</button>
+        <button type="button" class="ghost" id="home">Change settings</button>
+      </div>
+    </div>
+  </section>
+
+  <p class="err wrap" id="err" hidden></p>
 
   <script src="figures.js"></script>
   <script src="app.js"></script>

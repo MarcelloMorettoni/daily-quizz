@@ -1,0 +1,78 @@
+import groovy.json.JsonOutput
+import groovy.json.JsonSlurper
+
+plugins {
+    id "com.android.application"
+}
+
+// Optional release signing: android/signing.properties with storeFile, storePassword, keyAlias, keyPassword.
+def signingFile = rootProject.file("signing.properties")
+def signing = new Properties()
+if (signingFile.exists()) signingFile.withInputStream { signing.load(it) }
+
+android {
+    namespace "io.github.marcellomorettoni.dailyquizz"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "io.github.marcellomorettoni.dailyquizz"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+
+    signingConfigs {
+        if (signingFile.exists()) {
+            release {
+                storeFile rootProject.file(signing.storeFile)
+                storePassword signing.storePassword
+                keyAlias signing.keyAlias
+                keyPassword signing.keyPassword
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (signingFile.exists()) signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+// Copy the web app from the repo root into the APK's assets, plus an offline copy of the questions
+// used only on the very first launch without internet. After that the app fetches from GitHub.
+def repoRoot = rootProject.file("..")
+def wwwDir = file("src/main/assets/www")
+
+tasks.register("bundleWebApp") {
+    inputs.files(fileTree(repoRoot) { include "index.html", "app.js", "figures.js", "style.css", "topics/*.json" })
+    outputs.dir(wwwDir)
+    doLast {
+        project.delete(wwwDir)
+        wwwDir.mkdirs()
+        ["app.js", "figures.js", "style.css"].each { name ->
+            new File(wwwDir, name).bytes = new File(repoRoot, name).bytes
+        }
+        def html = new File(repoRoot, "index.html").getText("UTF-8")
+        def tag = '<script src="figures.js"></script>'
+        if (!html.contains(tag)) throw new GradleException("index.html no longer loads figures.js; update bundleWebApp")
+        new File(wwwDir, "index.html").setText(html.replace(tag, '<script src="topics-bundle.js"></script>\n  ' + tag), "UTF-8")
+
+        def slurper = new JsonSlurper()
+        def manifest = slurper.parse(new File(repoRoot, "topics/index.json"), "UTF-8")
+        def topics = manifest.topics.collect { t ->
+            def d = slurper.parse(new File(repoRoot, "topics/" + t.file), "UTF-8")
+            [slug: t.slug, title: t.title ?: d.title, description: d.description ?: "", questions: d.questions]
+        }
+        new File(wwwDir, "topics-bundle.js").setText(
+            "window.BUNDLED_AT=" + System.currentTimeMillis() + ";window.BUNDLED_TOPICS=" + JsonOutput.toJson(topics) + ";\n", "UTF-8")
+    }
+}
+tasks.named("preBuild") { dependsOn "bundleWebApp" }

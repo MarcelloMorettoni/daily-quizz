@@ -1,6 +1,6 @@
 # daily-quizz
 
-Just for me to keep testing my mind: one multiple-choice question a day, from a topic I pick, with an illustrated explanation when I miss.
+Just for me to keep testing my mind: as many multiple-choice questions as I want from the topics I pick, shuffled, with an optional timer and an illustrated explanation when I miss. Works in the browser and as an Android app, for studying on the bus.
 
 Starting topics, 50 questions each:
 
@@ -10,16 +10,37 @@ Starting topics, 50 questions each:
 
 ## How it works
 
-- It's a static site (`index.html`, `app.js`, `figures.js`, `style.css`) with no build step and no dependencies.
-- **Today's question** is the same for everyone on a given day. Each topic follows its own fixed shuffle, so it goes through every question before any repeats. Adding questions to a topic changes that order.
-- After you answer, a short explanation appears. **Full explanation** adds an illustration and a note on every option, and opens automatically when you miss.
-- **Missed questions** lists every question whose latest answer was wrong, so you can reopen its explanation later.
-- **Another question** picks a random question from the same topic that you haven't answered yet.
-- Your streak, score and answered questions are kept in your browser's `localStorage`. Nothing is sent anywhere.
-- You can link to a topic directly with `?topic=<slug>`, for example `?topic=kubernetes`.
-- Keyboard: `1`–`4` or `A`–`D` to answer, `N` for another question, `E` to open or close the full explanation.
+- Pick one or more topics. Their questions are shuffled together, and so are the options of each question.
+- Choose how many to do: 10, 20, 50, or no limit (every question in the chosen topics). End a session whenever you like with ✕.
+- **Timer:** off by default. Turn it on and set the seconds per question (5–600, or a preset). When time runs out, the question counts as missed. The timer pauses while the app is in the background.
+- **New questions first** puts questions you have never answered at the front, then the ones you missed, then the rest.
+- **Only questions I missed** builds a session from questions whose latest answer was wrong.
+- After each answer you get a short explanation. **Full explanation** adds an illustration and a note on every option, and opens automatically when you miss.
+- The results screen shows your score, a per-topic breakdown, and the questions you missed. Tap one to review it, or retry them all.
+- **My progress** shows, for each topic, how many questions you've seen and how many you got right on your latest try.
+- Questions are fetched from this GitHub repo every time the app opens, so new topics and questions show up without updating the app. The last download is saved on the device, so it works offline.
+- Progress and settings stay on the device, in `localStorage`. Nothing is sent anywhere.
 
-## Run it locally
+## Android app
+
+`android/` is a small native app that shows the same page in a WebView. Its extras:
+
+- It loads questions from `raw.githubusercontent.com`, so pushing a change to `topics/` updates the app.
+- It includes a built-in copy of the questions, made when the app is built, for a first launch with no connection.
+- The back button goes question → results → settings, and then exits.
+- The screen stays on during a session.
+
+Build it with JDK 17+ and the Android SDK (platform 35):
+
+```sh
+cd android
+echo "sdk.dir=/path/to/android-sdk" > local.properties
+./gradlew assembleRelease   # app/build/outputs/apk/release/app-release.apk
+```
+
+To sign the release, create `android/signing.properties` (it's git-ignored) with `storeFile`, `storePassword`, `keyAlias` and `keyPassword`. Without that file you get an unsigned release APK; use `./gradlew assembleDebug` for a debug-signed one. Android only installs an update over an existing app if it's signed with the same key.
+
+## Run the web version locally
 
 The page loads JSON with `fetch`, so open it through a web server rather than as a file:
 
