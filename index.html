@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daily Quizzes</title>
+  <meta name="description" content="One multiple-choice question a day, from a topic you pick.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="wrap bar-in">
+      <a class="brand" href="./">Daily Quizzes</a>
+      <div class="stats" id="stats" aria-live="polite"></div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section aria-labelledby="pick-h">
+      <h1 id="pick-h">Pick today's topic</h1>
+      <p class="date" id="date"></p>
+      <div class="topics" id="topics" role="list"></div>
+    </section>
+
+    <section class="card" id="quiz" hidden aria-live="polite">
+      <div class="meta">
+        <span id="qTopic"></span>
+        <span id="qLabel"></span>
+        <span class="diff" id="qDiff"></span>
+      </div>
+      <h2 id="qText"></h2>
+      <ol class="opts" id="opts"></ol>
+      <div class="result" id="result" hidden>
+        <p class="verdict" id="verdict"></p>
+        <p id="expl"></p>
+        <details class="more" id="more">
+          <summary>Full explanation</summary>
+          <div id="figBox"></div>
+          <h3 class="notes-h" id="notesH">Option by option</h3>
+          <ol class="notes" id="notes"></ol>
+        </details>
+        <p class="tags" id="tags"></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="another" class="ghost">Another question</button>
+        <button type="button" id="today" class="ghost" hidden>Back to today's question</button>
+        <button type="button" id="missedBtn" class="ghost" hidden aria-expanded="false" aria-controls="missed"></button>
+      </div>
+      <div class="missed" id="missed" hidden>
+        <h3>Questions you missed in this topic</h3>
+        <ul id="missedList"></ul>
+      </div>
+      <p class="hint">Keys 1 to 4 or A to D answer, N gives another question, E opens the full explanation.</p>
+    </section>
+
+    <p class="err" id="err" hidden></p>
+  </main>
+
+  <footer class="wrap foot">
+    Questions live in <code>topics/*.json</code>. Today's question for each topic is the same for everyone and cycles through the set without repeats.
+  </footer>
+
+  <script src="figures.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

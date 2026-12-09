@@ -1,0 +1,7 @@
+{
+  "topics": [
+    { "slug": "kubernetes", "title": "Kubernetes", "file": "kubernetes.json" },
+    { "slug": "electrical-engineering", "title": "Electrical Engineering", "file": "electrical-engineering.json" },
+    { "slug": "mlops", "title": "MLOps", "file": "mlops.json" }
+  ]
+}
