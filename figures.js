@@ -33,6 +33,16 @@ window.Figures = (() => {
       if (n.note) nd.append(h("small", "", n.note));
       box.append(nd);
     });
+    // Lay out side by side when every label fits, otherwise vertically.
+    const fit = () => {
+      if (!box.clientWidth) return;
+      box.classList.remove("col");
+      const tight = box.clientWidth < 520 || box.scrollWidth > box.clientWidth + 1 ||
+        [...box.querySelectorAll(".f-node b")].some((b) => b.scrollWidth > b.clientWidth + 1);
+      box.classList.toggle("col", tight);
+    };
+    const flowRO = new ResizeObserver(fit);
+    flowRO.observe(box);
     return box;
   }
 

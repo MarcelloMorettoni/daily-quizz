@@ -1,0 +1,3690 @@
+{
+  "slug": "electrical-engineering",
+  "title": "Electrical Engineering",
+  "description": "Covers core electrical engineering from circuit laws and transients through AC and three-phase power, transformers and machines, analog and digital electronics, power electronics, protection, and electromagnetism.",
+  "questions": [
+    {
+      "id": "electrical-engineering-001",
+      "question": "A resistor connected across a 12 V source carries a current of 3 A. What is its resistance?",
+      "options": [
+        "36 Ω",
+        "4 Ω",
+        "0.25 Ω",
+        "9 Ω"
+      ],
+      "answer": 1,
+      "explanation": "By Ohm's law, R = V/I = 12 V / 3 A = 4 Ω. The 36 Ω option comes from multiplying V by I, which actually gives the power (36 W), not the resistance.",
+      "optionNotes": [
+        "Multiplies V by I, which gives the power (36 W) rather than the resistance.",
+        "Correct: R = V/I = 12 V / 3 A = 4 Ω.",
+        "Divides I by V, which gives the conductance (0.25 S), not the resistance.",
+        "Subtracts the current from the voltage, which has no physical meaning."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "The 3 A current flows through the resistor with the full 12 V across it, so R = V / I = 4 Ω.",
+        "svg": "<svg viewBox=\"0 0 300 160\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"60,64 60,30 200,30 200,50\" stroke=\"currentColor\" fill=\"none\"/><polyline class=\"hl\" points=\"200,50 200,60 193,63.3 207,70 193,76.7 207,83.3 193,90 207,96.7 200,100 200,110\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"200,110 200,130 60,130 60,96\" stroke=\"currentColor\" fill=\"none\"/><g><circle cx=\"60\" cy=\"80\" r=\"16\" stroke=\"currentColor\" fill=\"none\"/><text x=\"60\" y=\"78\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"60\" y=\"92\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text></g><text x=\"36\" y=\"85\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"end\">12 V</text><g><line x1=\"110\" y1=\"30\" x2=\"141\" y2=\"30\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"150,30 141,25.5 141,34.5\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/></g><text x=\"130\" y=\"20\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">I = 3 A</text><text x=\"216\" y=\"76\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">R = V / I</text><text class=\"hl\" x=\"216\" y=\"94\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">= 4 Ω</text></svg>"
+      },
+      "difficulty": "easy",
+      "tags": [
+        "ohms-law",
+        "circuits"
+      ]
+    },
+    {
+      "id": "electrical-engineering-002",
+      "question": "What is the equivalent resistance of a 6 Ω resistor connected in parallel with a 3 Ω resistor?",
+      "options": [
+        "9 Ω",
+        "4.5 Ω",
+        "2 Ω",
+        "0.5 Ω"
+      ],
+      "answer": 2,
+      "explanation": "For two resistors in parallel, R = R1·R2/(R1 + R2) = 18/9 = 2 Ω, which is smaller than either branch as it must be. The 0.5 Ω option is 1/6 + 1/3, the total conductance in siemens before taking the reciprocal, and 9 Ω is the series value.",
+      "optionNotes": [
+        "Adds the resistors as if they were in series.",
+        "Averages the two resistances, which is not how parallel branches combine.",
+        "Correct: 6 × 3 / (6 + 3) = 18/9 = 2 Ω.",
+        "Is the total conductance 1/6 + 1/3 = 0.5 S, before taking the reciprocal."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "Both resistors share the same two nodes, so their conductances add and the result is below the smaller resistor.",
+        "svg": "<svg viewBox=\"0 0 320 160\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"40\" cy=\"30\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"40\" cy=\"130\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"43.5,30 250,30 250,50\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"150,30 150,50\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"150,50 150,60 143,63.3 157,70 143,76.7 157,83.3 143,90 157,96.7 150,100 150,110\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"250,50 250,60 243,63.3 257,70 243,76.7 257,83.3 243,90 257,96.7 250,100 250,110\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"150,110 150,130\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"250,110 250,130 43.5,130\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"150\" cy=\"30\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"150\" cy=\"130\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"166\" y=\"85\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">6 Ω</text><text x=\"266\" y=\"85\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">3 Ω</text><text x=\"50\" y=\"76\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">R_eq =</text><text class=\"hl\" x=\"50\" y=\"94\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">2 Ω</text></svg>"
+      },
+      "difficulty": "easy",
+      "tags": [
+        "series-parallel",
+        "circuits"
+      ]
+    },
+    {
+      "id": "electrical-engineering-003",
+      "question": "Kirchhoff's current law (current entering a node equals current leaving it) is a consequence of which conservation principle?",
+      "options": [
+        "Conservation of electric charge",
+        "Conservation of energy",
+        "Conservation of magnetic flux",
+        "Conservation of momentum"
+      ],
+      "answer": 0,
+      "explanation": "Charge cannot accumulate at an ideal node, so whatever current flows in must flow out. Conservation of energy is the tempting choice, but that principle underlies Kirchhoff's voltage law, not the current law.",
+      "optionNotes": [
+        "Correct: charge cannot pile up at a node, so current in equals current out.",
+        "Energy conservation underlies Kirchhoff's voltage law around a loop, not the current law at a node.",
+        "Magnetic flux plays no part in summing currents at a node.",
+        "Momentum conservation belongs to mechanics, not to currents meeting at a node."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "Charge arriving at a node must leave it: the currents in (2 A + 3 A) equal the current out (5 A).",
+        "svg": "<svg viewBox=\"0 0 320 150\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><g><line x1=\"40\" y1=\"90\" x2=\"143\" y2=\"90\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"152,90 143,85.5 143,94.5\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/></g><text x=\"95\" y=\"80\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">2 A in</text><g><line x1=\"160\" y1=\"20\" x2=\"160\" y2=\"73\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"160,82 164.5,73 155.5,73\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/></g><text x=\"172\" y=\"45\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">3 A in</text><g class=\"hl\"><line x1=\"166\" y1=\"90\" x2=\"271\" y2=\"90\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"280,90 271,85.5 271,94.5\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/></g><text class=\"hl\" x=\"225\" y=\"80\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">5 A out</text><circle cx=\"160\" cy=\"90\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"160\" y=\"130\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">2 A + 3 A = 5 A: no charge piles up</text></svg>"
+      },
+      "difficulty": "easy",
+      "tags": [
+        "kirchhoff",
+        "circuits"
+      ]
+    },
+    {
+      "id": "electrical-engineering-004",
+      "question": "A 24 V source is connected in series with resistors of 2 Ω, 4 Ω and 6 Ω. What is the voltage across the 4 Ω resistor?",
+      "options": [
+        "4 V",
+        "12 V",
+        "16 V",
+        "8 V"
+      ],
+      "answer": 3,
+      "explanation": "The total resistance is 12 Ω, so I = 24/12 = 2 A and the drop is 2 A × 4 Ω = 8 V. By Kirchhoff's voltage law the drops 4 V + 8 V + 12 V sum to 24 V; 12 V is the drop across the 6 Ω resistor, not the 4 Ω one.",
+      "optionNotes": [
+        "Is the drop across the 2 Ω resistor (2 A × 2 Ω).",
+        "Is the drop across the 6 Ω resistor (2 A × 6 Ω).",
+        "Is the combined drop across the 2 Ω and 6 Ω resistors, the part the 4 Ω resistor does not take.",
+        "Correct: I = 24/12 = 2 A, so V = 2 A × 4 Ω = 8 V."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "With 2 A flowing, each drop is 2 A × R, and the three drops sum to the 24 V source as KVL requires.",
+        "unit": "V",
+        "items": [
+          {
+            "label": "2 Ω",
+            "value": 4
+          },
+          {
+            "label": "4 Ω",
+            "value": 8,
+            "highlight": true
+          },
+          {
+            "label": "6 Ω",
+            "value": 12
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "kirchhoff",
+        "series-parallel"
+      ]
+    },
+    {
+      "id": "electrical-engineering-005",
+      "question": "A 12 V source in series with a 4 Ω resistor feeds an output node, and a 12 Ω resistor connects that node to ground. What is the Thevenin equivalent seen at the output?",
+      "options": [
+        "12 V in series with 3 Ω",
+        "9 V in series with 16 Ω",
+        "9 V in series with 3 Ω",
+        "3 V in series with 4 Ω"
+      ],
+      "answer": 2,
+      "explanation": "The open-circuit voltage is the divider output, 12 × 12/(4 + 12) = 9 V. With the source replaced by a short, the 4 Ω and 12 Ω resistors appear in parallel: 4·12/16 = 3 Ω. Adding them in series to get 16 Ω overlooks that the shorted source connects the far ends of both resistors together.",
+      "optionNotes": [
+        "Uses the source voltage, ignoring that the divider lowers the open-circuit output to 9 V.",
+        "Gets the voltage right but adds the resistors in series instead of in parallel with the source shorted.",
+        "Correct: V_th = 12 × 12/16 = 9 V and R_th = 4 Ω ∥ 12 Ω = 3 Ω.",
+        "Takes the drop across the 4 Ω resistor and that resistor alone, which is not what the output port sees."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "The open-circuit output is the divider voltage; with the source shorted, the two resistors are in parallel as seen from the output.",
+        "svg": "<svg viewBox=\"0 0 360 170\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"40,74 40,40 80,40\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"80,40 90,40 93.3,33 100,47 106.7,33 113.3,47 120,33 126.7,47 130,40 140,40\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"140,40 296.5,40\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"180,40 180,60\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"180,60 180,70 173,73.3 187,80 173,86.7 187,93.3 173,100 187,106.7 180,110 180,120\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"180,120 180,140\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"40,106 40,140 296.5,140\" stroke=\"currentColor\" fill=\"none\"/><g><circle cx=\"40\" cy=\"90\" r=\"16\" stroke=\"currentColor\" fill=\"none\"/><text x=\"40\" y=\"88\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"40\" y=\"102\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text></g><circle cx=\"180\" cy=\"40\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"180\" cy=\"140\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"300\" cy=\"40\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"300\" cy=\"140\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><text x=\"62\" y=\"95\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">12 V</text><text x=\"110\" y=\"25\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">4 Ω</text><text x=\"196\" y=\"95\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">12 Ω</text><g class=\"hl\"><text x=\"300\" y=\"84\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">V_th = 9 V</text><text x=\"300\" y=\"104\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">R_th = 3 Ω</text></g><text x=\"110\" y=\"162\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">R_th: source shorted, 4 Ω ∥ 12 Ω</text></svg>"
+      },
+      "difficulty": "medium",
+      "tags": [
+        "thevenin",
+        "circuits"
+      ]
+    },
+    {
+      "id": "electrical-engineering-006",
+      "question": "A circuit has a Thevenin equivalent of 9 V in series with 3 Ω. What is its Norton equivalent?",
+      "options": [
+        "A 3 A source in parallel with 3 Ω",
+        "A 27 A source in parallel with 3 Ω",
+        "A 3 A source in series with 3 Ω",
+        "A 0.33 A source in parallel with 3 Ω"
+      ],
+      "answer": 0,
+      "explanation": "The Norton current is the short-circuit current, I_N = V_th/R_th = 9/3 = 3 A, and the Norton resistance equals the Thevenin resistance, placed in parallel with the current source. A resistor in series with an ideal current source has no effect at the terminals, so that arrangement is not equivalent; 27 A comes from multiplying V by R.",
+      "optionNotes": [
+        "Correct: I_N = 9 V / 3 Ω = 3 A, with the same 3 Ω placed in parallel.",
+        "Multiplies voltage by resistance instead of dividing to get the short-circuit current.",
+        "A resistor in series with an ideal current source changes nothing at the terminals, so this is not equivalent.",
+        "Divides resistance by voltage, inverting the ratio that gives the short-circuit current."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Both forms give the same open-circuit voltage and short-circuit current, so they are interchangeable at the terminals.",
+        "columns": [
+          "",
+          "Thevenin",
+          "Norton"
+        ],
+        "rows": [
+          [
+            "Source",
+            "9 V voltage source",
+            "3 A current source"
+          ],
+          [
+            "Resistor",
+            "3 Ω in series",
+            "3 Ω in parallel"
+          ],
+          [
+            "Open-circuit voltage",
+            "9 V",
+            "3 A × 3 Ω = 9 V"
+          ],
+          [
+            "Short-circuit current",
+            "9 V / 3 Ω = 3 A",
+            "3 A"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "norton",
+        "thevenin"
+      ]
+    },
+    {
+      "id": "electrical-engineering-007",
+      "question": "A source with an open-circuit voltage of 10 V and an internal resistance of 5 Ω drives a variable load resistor. What is the maximum power that can be delivered to the load?",
+      "options": [
+        "20 W",
+        "5 W",
+        "10 W",
+        "2.5 W"
+      ],
+      "answer": 1,
+      "explanation": "Maximum power transfer occurs when R_L = R_th = 5 Ω, giving I = 10/(5 + 5) = 1 A and P = I²·R_L = 1 × 5 = 5 W (equivalently V²/(4·R_th)). 20 W is V²/R_th, the power the internal resistance would dissipate with the terminals shorted, not power delivered to a load.",
+      "optionNotes": [
+        "Is V²/R_th, the power the internal resistance burns with the output shorted, not load power.",
+        "Correct: with R_L = 5 Ω, I = 1 A and P = 1² × 5 Ω = 5 W.",
+        "Uses V²/(2·R_th); the matched load sees only 5 V, giving 5²/5 = 5 W.",
+        "Is half the true maximum; at R_L = 5 Ω the load gets 5 V and 1 A, which is 5 W."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Load power P = 100·R_L / (5 + R_L)² peaks when the load resistance equals the 5 Ω source resistance.",
+        "xLabel": "load resistance R_L (Ω)",
+        "yLabel": "load power (W)",
+        "series": [
+          {
+            "label": "P_L",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.5,
+                1.653
+              ],
+              [
+                1,
+                2.778
+              ],
+              [
+                1.5,
+                3.55
+              ],
+              [
+                2,
+                4.082
+              ],
+              [
+                2.5,
+                4.444
+              ],
+              [
+                3,
+                4.688
+              ],
+              [
+                3.5,
+                4.844
+              ],
+              [
+                4,
+                4.938
+              ],
+              [
+                5,
+                5
+              ],
+              [
+                6,
+                4.959
+              ],
+              [
+                7,
+                4.861
+              ],
+              [
+                8,
+                4.734
+              ],
+              [
+                9,
+                4.592
+              ],
+              [
+                10,
+                4.444
+              ],
+              [
+                12,
+                4.152
+              ],
+              [
+                14,
+                3.878
+              ],
+              [
+                16,
+                3.628
+              ],
+              [
+                18,
+                3.403
+              ],
+              [
+                20,
+                3.2
+              ],
+              [
+                22,
+                3.018
+              ],
+              [
+                24,
+                2.854
+              ],
+              [
+                26,
+                2.706
+              ],
+              [
+                28,
+                2.571
+              ],
+              [
+                30,
+                2.449
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 5,
+            "y": 5,
+            "label": "5 W at R_L = 5 Ω"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "max-power",
+        "thevenin"
+      ]
+    },
+    {
+      "id": "electrical-engineering-008",
+      "question": "What is the time constant of a series RC circuit with R = 10 kΩ and C = 100 µF?",
+      "options": [
+        "1 s",
+        "10 s",
+        "0.1 s",
+        "1 ms"
+      ],
+      "answer": 0,
+      "explanation": "τ = R·C = 10,000 Ω × 0.0001 F = 1 s. Options such as 1 ms or 10 s come from mishandling the kilo and micro prefixes; 10 k × 100 µ = 1000 × 0.001 = 1.",
+      "optionNotes": [
+        "Correct: τ = 10,000 Ω × 0.0001 F = 1 s.",
+        "Is ten times too large, a slip in the kilo or micro prefix.",
+        "Is ten times too small, a slip in the kilo or micro prefix.",
+        "Treats the prefixes as if they combined to milli, losing a factor of 1000."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Converting both prefixes to base units shows the kilo and micro factors combine to give exactly 1 s.",
+        "lines": [
+          "τ = R · C",
+          "= 10 kΩ × 100 µF",
+          "= 10,000 Ω × 0.0001 F",
+          "= 1 s"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "rc-circuits",
+        "time-constant"
+      ]
+    },
+    {
+      "id": "electrical-engineering-009",
+      "question": "A 10 µF capacitor charged to 10 V discharges through a 1 MΩ resistor. About how long does it take for its voltage to fall to 5 V?",
+      "options": [
+        "5 s",
+        "10 s",
+        "3.68 s",
+        "6.93 s"
+      ],
+      "answer": 3,
+      "explanation": "τ = RC = 1 MΩ × 10 µF = 10 s, and v(t) = V0·e^(−t/τ). Setting v = V0/2 gives t = τ·ln 2 ≈ 0.693 × 10 s = 6.93 s. 10 s is one full time constant, by which point the voltage has fallen to about 36.8% (3.68 V), not 50%.",
+      "optionNotes": [
+        "Assumes a linear fall reaching half voltage at τ/2, but the decay is exponential.",
+        "Is one time constant, when the voltage is about 3.68 V, already below 5 V.",
+        "Confuses the 36.8% left after one τ with a time in seconds.",
+        "Correct: t = τ·ln 2 = 10 s × 0.693 = 6.93 s."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "The voltage decays exponentially with τ = 10 s, crossing half its starting value at τ·ln 2 ≈ 6.93 s, before one full time constant.",
+        "xLabel": "time (s)",
+        "yLabel": "capacitor voltage (V)",
+        "series": [
+          {
+            "label": "v(t) = 10·e^(−t/10)",
+            "points": [
+              [
+                0,
+                10
+              ],
+              [
+                2,
+                8.187
+              ],
+              [
+                4,
+                6.703
+              ],
+              [
+                6,
+                5.488
+              ],
+              [
+                8,
+                4.493
+              ],
+              [
+                10,
+                3.679
+              ],
+              [
+                12,
+                3.012
+              ],
+              [
+                14,
+                2.466
+              ],
+              [
+                16,
+                2.019
+              ],
+              [
+                18,
+                1.653
+              ],
+              [
+                20,
+                1.353
+              ],
+              [
+                22,
+                1.108
+              ],
+              [
+                24,
+                0.907
+              ],
+              [
+                26,
+                0.743
+              ],
+              [
+                28,
+                0.608
+              ],
+              [
+                30,
+                0.498
+              ],
+              [
+                32,
+                0.408
+              ],
+              [
+                34,
+                0.334
+              ],
+              [
+                36,
+                0.273
+              ],
+              [
+                38,
+                0.224
+              ],
+              [
+                40,
+                0.183
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 6.93,
+            "y": 5,
+            "label": "5 V at 6.93 s"
+          },
+          {
+            "x": 10,
+            "y": 3.68,
+            "label": "3.68 V at τ = 10 s"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "rc-circuits",
+        "transients"
+      ]
+    },
+    {
+      "id": "electrical-engineering-010",
+      "question": "What is the time constant of a series RL circuit with L = 200 mH and R = 50 Ω?",
+      "options": [
+        "10 s",
+        "250 ms",
+        "0.25 ms",
+        "4 ms"
+      ],
+      "answer": 3,
+      "explanation": "For an RL circuit τ = L/R = 0.2 H / 50 Ω = 0.004 s = 4 ms. Multiplying L by R, by analogy with τ = RC, gives the meaningless 10 s, and R/L = 250 per second is the reciprocal of the time constant, not a time.",
+      "optionNotes": [
+        "Multiplies L by R as in τ = RC; for an inductor the time constant is L/R.",
+        "Takes R/L = 250 per second and mislabels it as milliseconds.",
+        "Is the reciprocal of the correct 4 ms figure, from mixing up L/R and R/L.",
+        "Correct: τ = L/R = 0.2 H / 50 Ω = 4 ms."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "For an inductor the time constant is L divided by R, not their product.",
+        "lines": [
+          "τ = L / R",
+          "= 200 mH / 50 Ω",
+          "= 0.2 H / 50 Ω",
+          "= 0.004 s = 4 ms"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "rl-circuits",
+        "time-constant"
+      ]
+    },
+    {
+      "id": "electrical-engineering-011",
+      "question": "What is the resonant frequency of a series LC circuit with L = 10 mH and C = 1 µF?",
+      "options": [
+        "10 kHz",
+        "1.59 kHz",
+        "15.9 kHz",
+        "159 Hz"
+      ],
+      "answer": 1,
+      "explanation": "ω0 = 1/√(LC) = 1/√(0.01 × 0.000001) = 1/√(10^-8) = 10,000 rad/s, so f0 = ω0/(2π) ≈ 1.59 kHz. The 10 kHz option is the angular frequency in rad/s mistakenly read as hertz.",
+      "optionNotes": [
+        "Is ω0 = 10,000 rad/s mislabeled as hertz, forgetting to divide by 2π.",
+        "Correct: f0 = 10,000 / 2π ≈ 1.59 kHz.",
+        "Is ten times too high, a power-of-ten slip when taking √(LC).",
+        "Is ten times too low, a power-of-ten slip when taking √(LC)."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "The formula 1/√(LC) gives angular frequency in rad/s; dividing by 2π converts it to hertz.",
+        "lines": [
+          "ω0 = 1 / √(L · C)",
+          "= 1 / √(0.01 H × 0.000001 F)",
+          "= 1 / √(10^-8) = 10,000 rad/s",
+          "f0 = ω0 / 2π ≈ 1.59 kHz"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "resonance",
+        "rlc"
+      ]
+    },
+    {
+      "id": "electrical-engineering-012",
+      "question": "A series RLC circuit has R = 10 Ω, L = 10 mH and C = 1 µF. What is its approximate −3 dB bandwidth?",
+      "options": [
+        "1000 Hz",
+        "15.9 Hz",
+        "159 Hz",
+        "1.59 kHz"
+      ],
+      "answer": 2,
+      "explanation": "Q = (1/R)·√(L/C) = (1/10) × √10,000 = 10, and f0 = 1/(2π√(LC)) ≈ 1.59 kHz, so BW = f0/Q ≈ 159 Hz (equivalently R/(2πL)). The 1000 Hz option is R/L = 1000 rad/s quoted without dividing by 2π.",
+      "optionNotes": [
+        "Is R/L = 1000 rad/s quoted as hertz without dividing by 2π.",
+        "Divides f0 by 100 instead of by Q = 10, as if Q were squared.",
+        "Correct: BW = f0/Q = 1592 Hz / 10 ≈ 159 Hz.",
+        "Is the resonant frequency itself, not the width of the passband around it."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Current peaks at f0 ≈ 1592 Hz and falls to 70.7% at about 1514 Hz and 1673 Hz, a bandwidth of f0/Q ≈ 159 Hz.",
+        "xLabel": "frequency (Hz)",
+        "yLabel": "I / I_max",
+        "series": [
+          {
+            "label": "current",
+            "points": [
+              [
+                1300,
+                0.238
+              ],
+              [
+                1325,
+                0.262
+              ],
+              [
+                1350,
+                0.289
+              ],
+              [
+                1375,
+                0.322
+              ],
+              [
+                1400,
+                0.362
+              ],
+              [
+                1425,
+                0.411
+              ],
+              [
+                1450,
+                0.472
+              ],
+              [
+                1475,
+                0.549
+              ],
+              [
+                1500,
+                0.645
+              ],
+              [
+                1525,
+                0.76
+              ],
+              [
+                1550,
+                0.884
+              ],
+              [
+                1575,
+                0.979
+              ],
+              [
+                1600,
+                0.994
+              ],
+              [
+                1625,
+                0.923
+              ],
+              [
+                1650,
+                0.811
+              ],
+              [
+                1675,
+                0.699
+              ],
+              [
+                1700,
+                0.604
+              ],
+              [
+                1725,
+                0.527
+              ],
+              [
+                1750,
+                0.466
+              ],
+              [
+                1775,
+                0.416
+              ],
+              [
+                1800,
+                0.376
+              ],
+              [
+                1825,
+                0.342
+              ],
+              [
+                1850,
+                0.314
+              ],
+              [
+                1875,
+                0.291
+              ],
+              [
+                1900,
+                0.27
+              ],
+              [
+                1925,
+                0.253
+              ],
+              [
+                1950,
+                0.237
+              ],
+              [
+                1975,
+                0.224
+              ],
+              [
+                2000,
+                0.212
+              ],
+              [
+                2025,
+                0.201
+              ],
+              [
+                2050,
+                0.192
+              ],
+              [
+                2075,
+                0.183
+              ],
+              [
+                2100,
+                0.175
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 1592,
+            "y": 1,
+            "label": "f0 ≈ 1.59 kHz"
+          },
+          {
+            "x": 1514,
+            "y": 0.707
+          },
+          {
+            "x": 1673,
+            "y": 0.707,
+            "label": "−3 dB points: BW ≈ 159 Hz"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "resonance",
+        "q-factor",
+        "rlc"
+      ]
+    },
+    {
+      "id": "electrical-engineering-013",
+      "question": "A series RLC circuit has R = 100 Ω, L = 10 mH and C = 1 µF. How does it respond to a step input?",
+      "options": [
+        "Underdamped, with a decaying oscillation",
+        "Critically damped, with no overshoot",
+        "Overdamped, with a slow rise and no ringing",
+        "Undamped, oscillating indefinitely"
+      ],
+      "answer": 0,
+      "explanation": "Critical damping of a series RLC circuit occurs at R = 2√(L/C) = 2 × √10,000 = 200 Ω. With only 100 Ω the damping ratio is ζ = 100/200 = 0.5, so the response is underdamped and rings. It is not undamped, because any nonzero resistance dissipates energy and makes the oscillation decay.",
+      "optionNotes": [
+        "Correct: 100 Ω is below the critical 2√(L/C) = 200 Ω, so ζ = 0.5 and the circuit rings.",
+        "Would need R = 2√(L/C) = 200 Ω, twice the actual resistance.",
+        "Would need R above 200 Ω; with less resistance the response overshoots.",
+        "Requires R = 0; any resistance dissipates energy and makes the ringing die away."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "With ζ = 0.5 the capacitor voltage overshoots by about 16% and rings, while the critically damped case (R = 200 Ω) rises without overshoot.",
+        "xLabel": "time (ms)",
+        "yLabel": "v_C / V_step",
+        "series": [
+          {
+            "label": "R = 100 Ω (ζ = 0.5)",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.04,
+                0.069
+              ],
+              [
+                0.08,
+                0.237
+              ],
+              [
+                0.12,
+                0.449
+              ],
+              [
+                0.16,
+                0.662
+              ],
+              [
+                0.2,
+                0.849
+              ],
+              [
+                0.24,
+                0.994
+              ],
+              [
+                0.28,
+                1.092
+              ],
+              [
+                0.32,
+                1.146
+              ],
+              [
+                0.36,
+                1.163
+              ],
+              [
+                0.4,
+                1.153
+              ],
+              [
+                0.44,
+                1.127
+              ],
+              [
+                0.48,
+                1.092
+              ],
+              [
+                0.52,
+                1.057
+              ],
+              [
+                0.56,
+                1.026
+              ],
+              [
+                0.6,
+                1.002
+              ],
+              [
+                0.64,
+                0.986
+              ],
+              [
+                0.68,
+                0.977
+              ],
+              [
+                0.72,
+                0.973
+              ],
+              [
+                0.76,
+                0.975
+              ],
+              [
+                0.8,
+                0.979
+              ],
+              [
+                0.84,
+                0.985
+              ],
+              [
+                0.88,
+                0.99
+              ],
+              [
+                0.92,
+                0.995
+              ],
+              [
+                0.96,
+                0.999
+              ],
+              [
+                1,
+                1.002
+              ],
+              [
+                1.04,
+                1.004
+              ],
+              [
+                1.08,
+                1.004
+              ],
+              [
+                1.12,
+                1.004
+              ],
+              [
+                1.16,
+                1.003
+              ],
+              [
+                1.2,
+                1.003
+              ]
+            ],
+            "highlight": true
+          },
+          {
+            "label": "R = 200 Ω (critical)",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.04,
+                0.062
+              ],
+              [
+                0.08,
+                0.191
+              ],
+              [
+                0.12,
+                0.337
+              ],
+              [
+                0.16,
+                0.475
+              ],
+              [
+                0.2,
+                0.594
+              ],
+              [
+                0.24,
+                0.692
+              ],
+              [
+                0.28,
+                0.769
+              ],
+              [
+                0.32,
+                0.829
+              ],
+              [
+                0.36,
+                0.874
+              ],
+              [
+                0.4,
+                0.908
+              ],
+              [
+                0.44,
+                0.934
+              ],
+              [
+                0.48,
+                0.952
+              ],
+              [
+                0.52,
+                0.966
+              ],
+              [
+                0.56,
+                0.976
+              ],
+              [
+                0.6,
+                0.983
+              ],
+              [
+                0.64,
+                0.988
+              ],
+              [
+                0.68,
+                0.991
+              ],
+              [
+                0.72,
+                0.994
+              ],
+              [
+                0.76,
+                0.996
+              ],
+              [
+                0.8,
+                0.997
+              ],
+              [
+                0.84,
+                0.998
+              ],
+              [
+                0.88,
+                0.999
+              ],
+              [
+                0.92,
+                0.999
+              ],
+              [
+                0.96,
+                0.999
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                1.04,
+                1
+              ],
+              [
+                1.08,
+                1
+              ],
+              [
+                1.12,
+                1
+              ],
+              [
+                1.16,
+                1
+              ],
+              [
+                1.2,
+                1
+              ]
+            ]
+          }
+        ],
+        "markers": [
+          {
+            "x": 0.363,
+            "y": 1.163,
+            "label": "16% overshoot"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "rlc",
+        "transients"
+      ]
+    },
+    {
+      "id": "electrical-engineering-014",
+      "question": "A sinusoidal mains voltage has a peak value of 325 V. What is its RMS value?",
+      "options": [
+        "460 V",
+        "163 V",
+        "207 V",
+        "230 V"
+      ],
+      "answer": 3,
+      "explanation": "For a sine wave V_rms = V_peak/√2 = 325/1.414 ≈ 230 V. 207 V is the rectified average value (0.637 × peak), and 460 V comes from multiplying by √2 instead of dividing.",
+      "optionNotes": [
+        "Multiplies the peak by √2 instead of dividing.",
+        "Halves the peak, which is not the RMS value of a sine wave.",
+        "Is the rectified average, 0.637 × peak, not the RMS value.",
+        "Correct: 325 V / √2 ≈ 230 V."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "A 325 V peak sine wave delivers the same heating power as a steady 230 V, because V_rms = V_peak / √2.",
+        "xLabel": "time (ms)",
+        "yLabel": "voltage (V)",
+        "series": [
+          {
+            "label": "v(t), 325 V peak",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                0.625,
+                63.4
+              ],
+              [
+                1.25,
+                124.4
+              ],
+              [
+                1.875,
+                180.6
+              ],
+              [
+                2.5,
+                229.8
+              ],
+              [
+                3.125,
+                270.2
+              ],
+              [
+                3.75,
+                300.3
+              ],
+              [
+                4.375,
+                318.8
+              ],
+              [
+                5,
+                325
+              ],
+              [
+                5.625,
+                318.8
+              ],
+              [
+                6.25,
+                300.3
+              ],
+              [
+                6.875,
+                270.2
+              ],
+              [
+                7.5,
+                229.8
+              ],
+              [
+                8.125,
+                180.6
+              ],
+              [
+                8.75,
+                124.4
+              ],
+              [
+                9.375,
+                63.4
+              ],
+              [
+                10,
+                0
+              ],
+              [
+                10.625,
+                -63.4
+              ],
+              [
+                11.25,
+                -124.4
+              ],
+              [
+                11.875,
+                -180.6
+              ],
+              [
+                12.5,
+                -229.8
+              ],
+              [
+                13.125,
+                -270.2
+              ],
+              [
+                13.75,
+                -300.3
+              ],
+              [
+                14.375,
+                -318.8
+              ],
+              [
+                15,
+                -325
+              ],
+              [
+                15.625,
+                -318.8
+              ],
+              [
+                16.25,
+                -300.3
+              ],
+              [
+                16.875,
+                -270.2
+              ],
+              [
+                17.5,
+                -229.8
+              ],
+              [
+                18.125,
+                -180.6
+              ],
+              [
+                18.75,
+                -124.4
+              ],
+              [
+                19.375,
+                -63.4
+              ],
+              [
+                20,
+                0
+              ]
+            ]
+          },
+          {
+            "label": "RMS level",
+            "points": [
+              [
+                0,
+                230
+              ],
+              [
+                5,
+                230
+              ],
+              [
+                10,
+                230
+              ],
+              [
+                15,
+                230
+              ],
+              [
+                20,
+                230
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 5,
+            "y": 325,
+            "label": "peak 325 V"
+          },
+          {
+            "x": 15,
+            "y": 230,
+            "label": "RMS 230 V"
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "ac",
+        "rms"
+      ]
+    },
+    {
+      "id": "electrical-engineering-015",
+      "question": "In a purely inductive AC circuit, how is the current phasor related to the voltage phasor?",
+      "options": [
+        "Current leads voltage by 90°",
+        "Current lags voltage by 90°",
+        "Current is in phase with voltage",
+        "Current lags voltage by 180°"
+      ],
+      "answer": 1,
+      "explanation": "Because v = L·di/dt, the voltage peaks when the current is changing fastest, so the current lags the voltage by 90° (the mnemonic ELI: E before I in an inductor L). Current leading by 90° describes a pure capacitor (ICE), and in-phase current describes a pure resistor.",
+      "optionNotes": [
+        "Describes a pure capacitor (ICE), not an inductor.",
+        "Correct: v = L·di/dt puts the voltage peak a quarter cycle ahead of the current peak.",
+        "Describes a pure resistor, which stores no energy.",
+        "A 180° shift would make the inductor a net source of power, which a passive element cannot be."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "The inductor current reaches its peak 90° after the voltage does, because the voltage is proportional to the current's rate of change.",
+        "xLabel": "phase angle (°)",
+        "yLabel": "normalized v and i",
+        "series": [
+          {
+            "label": "voltage v",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                15,
+                0.259
+              ],
+              [
+                30,
+                0.5
+              ],
+              [
+                45,
+                0.707
+              ],
+              [
+                60,
+                0.866
+              ],
+              [
+                75,
+                0.966
+              ],
+              [
+                90,
+                1
+              ],
+              [
+                105,
+                0.966
+              ],
+              [
+                120,
+                0.866
+              ],
+              [
+                135,
+                0.707
+              ],
+              [
+                150,
+                0.5
+              ],
+              [
+                165,
+                0.259
+              ],
+              [
+                180,
+                0
+              ],
+              [
+                195,
+                -0.259
+              ],
+              [
+                210,
+                -0.5
+              ],
+              [
+                225,
+                -0.707
+              ],
+              [
+                240,
+                -0.866
+              ],
+              [
+                255,
+                -0.966
+              ],
+              [
+                270,
+                -1
+              ],
+              [
+                285,
+                -0.966
+              ],
+              [
+                300,
+                -0.866
+              ],
+              [
+                315,
+                -0.707
+              ],
+              [
+                330,
+                -0.5
+              ],
+              [
+                345,
+                -0.259
+              ],
+              [
+                360,
+                0
+              ]
+            ]
+          },
+          {
+            "label": "current i",
+            "points": [
+              [
+                0,
+                -1
+              ],
+              [
+                15,
+                -0.966
+              ],
+              [
+                30,
+                -0.866
+              ],
+              [
+                45,
+                -0.707
+              ],
+              [
+                60,
+                -0.5
+              ],
+              [
+                75,
+                -0.259
+              ],
+              [
+                90,
+                0
+              ],
+              [
+                105,
+                0.259
+              ],
+              [
+                120,
+                0.5
+              ],
+              [
+                135,
+                0.707
+              ],
+              [
+                150,
+                0.866
+              ],
+              [
+                165,
+                0.966
+              ],
+              [
+                180,
+                1
+              ],
+              [
+                195,
+                0.966
+              ],
+              [
+                210,
+                0.866
+              ],
+              [
+                225,
+                0.707
+              ],
+              [
+                240,
+                0.5
+              ],
+              [
+                255,
+                0.259
+              ],
+              [
+                270,
+                0
+              ],
+              [
+                285,
+                -0.259
+              ],
+              [
+                300,
+                -0.5
+              ],
+              [
+                315,
+                -0.707
+              ],
+              [
+                330,
+                -0.866
+              ],
+              [
+                345,
+                -0.966
+              ],
+              [
+                360,
+                -1
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 90,
+            "y": 1,
+            "label": "v peaks"
+          },
+          {
+            "x": 180,
+            "y": 1,
+            "label": "i peaks 90° later"
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "phasors",
+        "ac"
+      ]
+    },
+    {
+      "id": "electrical-engineering-016",
+      "question": "A 100 V RMS supply feeds a series circuit of a 3 Ω resistor and an inductor with a reactance of 4 Ω. What is the RMS current?",
+      "options": [
+        "14.3 A",
+        "20 A",
+        "25 A",
+        "33.3 A"
+      ],
+      "answer": 1,
+      "explanation": "Resistance and reactance add as phasors, so |Z| = √(3² + 4²) = 5 Ω and I = 100/5 = 20 A. 14.3 A comes from adding them arithmetically to 7 Ω, which ignores the 90° phase difference between the resistor and inductor voltages.",
+      "optionNotes": [
+        "Adds R and X_L arithmetically to 7 Ω, ignoring their 90° phase difference.",
+        "Correct: |Z| = √(3² + 4²) = 5 Ω, so I = 100 V / 5 Ω = 20 A.",
+        "Uses only the 4 Ω reactance and ignores the resistor.",
+        "Uses only the 3 Ω resistance and ignores the inductor."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Resistance and reactance are 90° apart, so they combine like the sides of a right triangle.",
+        "lines": [
+          "|Z| = √(R² + X_L²)",
+          "= √(3² + 4²) = 5 Ω",
+          "I = V / |Z| = 100 V / 5 Ω",
+          "= 20 A"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "impedance",
+        "ac"
+      ]
+    },
+    {
+      "id": "electrical-engineering-017",
+      "question": "A single-phase load draws 10 A RMS from a 230 V RMS supply at a power factor of 0.8 lagging. What real power does it consume?",
+      "options": [
+        "2300 W",
+        "1380 W",
+        "2875 W",
+        "1840 W"
+      ],
+      "answer": 3,
+      "explanation": "P = V·I·cos φ = 230 × 10 × 0.8 = 1840 W. 2300 is the apparent power in VA, and 1380 uses sin φ = 0.6, which gives the reactive power in var rather than real power.",
+      "optionNotes": [
+        "Is the apparent power V·I in VA, ignoring the power factor.",
+        "Uses sin φ = 0.6, which gives the reactive power in var.",
+        "Divides by the power factor instead of multiplying by it.",
+        "Correct: P = 230 V × 10 A × 0.8 = 1840 W."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "The power triangle: S = 230 V × 10 A = 2300 VA, P = S × 0.8 = 1840 W, and Q = S × 0.6 = 1380 var.",
+        "items": [
+          {
+            "label": "Apparent S (VA)",
+            "value": 2300
+          },
+          {
+            "label": "Real P (W)",
+            "value": 1840,
+            "highlight": true
+          },
+          {
+            "label": "Reactive Q (var)",
+            "value": 1380
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "power-factor",
+        "ac-power"
+      ]
+    },
+    {
+      "id": "electrical-engineering-018",
+      "question": "A 40 kW load operates at 0.8 power factor lagging. How much capacitive reactive power must be added to correct it to unity power factor?",
+      "options": [
+        "50 kvar",
+        "24 kvar",
+        "30 kvar",
+        "40 kvar"
+      ],
+      "answer": 2,
+      "explanation": "The apparent power is S = P/pf = 40/0.8 = 50 kVA, so Q = √(50² − 40²) = 30 kvar (equivalently P·tan φ = 40 × 0.75), and that is what the capacitors must cancel. 50 kvar mistakes the apparent power for the reactive power, and 24 kvar multiplies P by sin φ instead of tan φ.",
+      "optionNotes": [
+        "Is the apparent power in kVA, not its reactive part.",
+        "Multiplies P by sin φ = 0.6 instead of tan φ = 0.75.",
+        "Correct: Q = P·tan φ = 40 kW × 0.75 = 30 kvar.",
+        "Assumes reactive power equals real power, which happens only at a power factor of 0.707."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "The capacitors must supply all of the load's reactive power for the power factor to reach unity.",
+        "lines": [
+          "S = P / pf = 40 kW / 0.8 = 50 kVA",
+          "Q = √(S² − P²) = √(2500 − 1600)",
+          "= P · tan φ = 40 × 0.75",
+          "= 30 kvar of capacitors"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "power-factor",
+        "ac-power"
+      ]
+    },
+    {
+      "id": "electrical-engineering-019",
+      "question": "A balanced star (wye) system has a line-to-line voltage of 400 V. What is the phase (line-to-neutral) voltage?",
+      "options": [
+        "400 V",
+        "693 V",
+        "231 V",
+        "133 V"
+      ],
+      "answer": 2,
+      "explanation": "In a star connection V_phase = V_line/√3 = 400/1.732 ≈ 231 V. 693 V comes from multiplying by √3 instead of dividing, and 400 V would be the phase voltage only in a delta connection.",
+      "optionNotes": [
+        "Is the phase voltage only in a delta connection; in star it is the line voltage.",
+        "Multiplies by √3 instead of dividing.",
+        "Correct: 400 V / √3 ≈ 231 V.",
+        "Divides by 3 instead of by √3."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "In star each phase sits between a line and neutral, so it gets the line voltage divided by √3.",
+        "columns": [
+          "",
+          "Star (wye)",
+          "Delta"
+        ],
+        "rows": [
+          [
+            "Phase voltage",
+            "V_L / √3 = 231 V",
+            "V_L = 400 V"
+          ],
+          [
+            "Phase current",
+            "I_L",
+            "I_L / √3"
+          ],
+          [
+            "Neutral point",
+            "yes",
+            "no"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "three-phase",
+        "star-delta"
+      ]
+    },
+    {
+      "id": "electrical-engineering-020",
+      "question": "A balanced three-phase load is supplied at 400 V line-to-line and draws a line current of 10 A at a power factor of 0.866. What total real power does it consume?",
+      "options": [
+        "10.4 kW",
+        "6.93 kW",
+        "3.46 kW",
+        "6 kW"
+      ],
+      "answer": 3,
+      "explanation": "P = √3·V_L·I_L·cos φ = 1.732 × 400 × 10 × 0.866 ≈ 6000 W, since √3 × 0.866 = 1.5. 6.93 is the apparent power in kVA (the power factor was ignored), and 3.46 kW forgets the √3 factor.",
+      "optionNotes": [
+        "Uses 3 × V_L × I_L × pf, treating the line voltage as if it were the phase voltage.",
+        "Is the apparent power √3 × 400 V × 10 A in kVA, with the power factor left out.",
+        "Leaves out the √3 factor: 400 V × 10 A × 0.866.",
+        "Correct: √3 × 400 V × 10 A × 0.866 = 6 kW."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Three-phase power uses line quantities with a √3 factor and the power factor.",
+        "lines": [
+          "P = √3 · V_L · I_L · cos φ",
+          "= 1.732 × 400 V × 10 A × 0.866",
+          "= 1.5 × 4000 W",
+          "= 6 kW"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "three-phase",
+        "ac-power"
+      ]
+    },
+    {
+      "id": "electrical-engineering-021",
+      "question": "In a balanced delta-connected load, how does the line current compare with the current in each phase?",
+      "options": [
+        "Line current equals phase current",
+        "Line current is √3 times phase current",
+        "Phase current is √3 times line current",
+        "Line current is 3 times phase current"
+      ],
+      "answer": 1,
+      "explanation": "Each line current is the phasor difference of two phase currents 120° apart, which has a magnitude √3 times the phase current. Equal line and phase currents describe a star connection, where it is the voltages that differ by √3.",
+      "optionNotes": [
+        "Is true of a star connection, where each line feeds a single phase.",
+        "Correct: each line current is the difference of two phase currents 120° apart, which is √3 times larger.",
+        "Inverts the relationship; in delta the line current is the larger one.",
+        "Uses 3 instead of √3, a mix-up with the three phases' total power."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Each delta line current is the phasor difference of two phase currents 120° apart.",
+        "lines": [
+          "I_line = I_ab − I_ca (phasors)",
+          "|I_line| = 2 · I_ph · cos 30°",
+          "= 2 × 0.866 × I_ph",
+          "= √3 · I_ph"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "three-phase",
+        "star-delta"
+      ]
+    },
+    {
+      "id": "electrical-engineering-022",
+      "question": "An ideal transformer has a primary-to-secondary turns ratio of 10:1. If 230 V is applied to the primary, what is the secondary voltage?",
+      "options": [
+        "2300 V",
+        "23 V",
+        "2.3 V",
+        "230 V"
+      ],
+      "answer": 1,
+      "explanation": "Voltage scales with the turns: V_s = V_p × N_s/N_p = 230 × 1/10 = 23 V. 2300 V results from inverting the ratio, which would describe a 1:10 step-up transformer.",
+      "optionNotes": [
+        "Inverts the turns ratio, describing a 1:10 step-up transformer.",
+        "Correct: 230 V × 1/10 = 23 V.",
+        "Divides by 100, as if the ratio were applied twice.",
+        "Assumes the voltage passes through unchanged, ignoring the turns ratio."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "The same core flux links both windings, so each turn has the same voltage: 230 V across 10 turns becomes 23 V across 1.",
+        "svg": "<svg viewBox=\"0 0 320 160\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"60\" cy=\"50\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"60\" cy=\"130\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"63.5,50 120,50\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"63.5,130 120,130\" stroke=\"currentColor\" fill=\"none\"/><path d=\"M120 50 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20 a10 10 0 0 1 0 20\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"155\" y1=\"45\" x2=\"155\" y2=\"135\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"165\" y1=\"45\" x2=\"165\" y2=\"135\" stroke=\"currentColor\" fill=\"none\"/><path d=\"M200 50 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20 a10 10 0 0 0 0 20\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"200,50 256.5,50\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"200,130 256.5,130\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"260\" cy=\"50\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"260\" cy=\"130\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><text x=\"60\" y=\"95\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">230 V</text><text x=\"160\" y=\"30\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">10 : 1</text><text x=\"116\" y=\"152\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">N_p = 10</text><text x=\"204\" y=\"152\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">N_s = 1</text><text class=\"hl\" x=\"260\" y=\"95\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">23 V</text></svg>"
+      },
+      "difficulty": "easy",
+      "tags": [
+        "transformers"
+      ]
+    },
+    {
+      "id": "electrical-engineering-023",
+      "question": "An 8 Ω loudspeaker is connected to the secondary of an ideal transformer with a 5:1 primary-to-secondary turns ratio. What resistance is seen at the primary?",
+      "options": [
+        "200 Ω",
+        "40 Ω",
+        "1.6 Ω",
+        "0.32 Ω"
+      ],
+      "answer": 0,
+      "explanation": "Reflected impedance scales with the square of the turns ratio: Z_p = (N_p/N_s)² × Z_s = 25 × 8 = 200 Ω. 40 Ω uses the ratio without squaring it; the ratio appears twice because voltage is stepped up by 5 while current is stepped down by 5.",
+      "optionNotes": [
+        "Correct: 5² × 8 Ω = 25 × 8 Ω = 200 Ω.",
+        "Multiplies by the turns ratio once instead of by its square.",
+        "Divides by the turns ratio, reflecting in the wrong direction and without squaring.",
+        "Divides by the squared ratio, which is what a 1:5 step-up transformer would present."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Voltage steps up by the ratio and current steps down by it, so impedance scales by the ratio squared.",
+        "lines": [
+          "Z_p = (N_p / N_s)² · Z_s",
+          "= 5² × 8 Ω",
+          "= 25 × 8 Ω",
+          "= 200 Ω"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "transformers",
+        "impedance"
+      ]
+    },
+    {
+      "id": "electrical-engineering-024",
+      "question": "Why are transformer cores built from thin, insulated steel laminations rather than solid steel?",
+      "options": [
+        "To reduce hysteresis losses in the core",
+        "To reduce copper (I²R) losses in the windings",
+        "To reduce eddy-current losses in the core",
+        "To increase the magnetizing current"
+      ],
+      "answer": 2,
+      "explanation": "Laminations break up the conducting paths for the currents that the alternating flux induces in the core, greatly reducing eddy-current loss. Hysteresis loss depends on the magnetic properties of the material and is reduced by choosing silicon steel, not by laminating it.",
+      "optionNotes": [
+        "Hysteresis loss is set by the steel's magnetic properties and is cut by using silicon steel, not by laminating.",
+        "Copper loss depends on winding resistance and current, not on how the core is built.",
+        "Correct: insulated laminations break up the loops in which eddy currents circulate.",
+        "A larger magnetizing current is undesirable, and laminating does not aim to raise it."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Each loss has its own remedy; laminations target eddy currents in the core.",
+        "columns": [
+          "",
+          "Eddy current",
+          "Hysteresis",
+          "Copper"
+        ],
+        "rows": [
+          [
+            "Where",
+            "core",
+            "core",
+            "windings"
+          ],
+          [
+            "Cause",
+            "induced core currents",
+            "repeated magnetization",
+            "winding resistance"
+          ],
+          [
+            "Reduced by",
+            "thin insulated laminations",
+            "silicon steel",
+            "thicker conductors"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "medium",
+      "tags": [
+        "transformers",
+        "losses"
+      ]
+    },
+    {
+      "id": "electrical-engineering-025",
+      "question": "A 4-pole, 50 Hz induction motor runs at 1440 rpm. What is its slip?",
+      "options": [
+        "4.17%",
+        "52%",
+        "4%",
+        "96%"
+      ],
+      "answer": 2,
+      "explanation": "Synchronous speed is N_s = 120·f/P = 120 × 50/4 = 1500 rpm, so slip = (1500 − 1440)/1500 = 0.04 = 4%. 4.17% divides by the rotor speed instead of the synchronous speed, and 52% assumes a 2-pole synchronous speed of 3000 rpm.",
+      "optionNotes": [
+        "Divides the 60 rpm difference by the rotor speed instead of the synchronous speed.",
+        "Uses 3000 rpm, the synchronous speed of a 2-pole machine.",
+        "Correct: (1500 − 1440)/1500 = 0.04 = 4%.",
+        "Is the ratio of rotor speed to synchronous speed, 1440/1500, rather than the slip."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Slip compares the rotor's lag to the synchronous speed set by frequency and pole count.",
+        "lines": [
+          "N_s = 120 · f / P = 120 × 50 / 4",
+          "= 1500 rpm",
+          "s = (N_s − N_r) / N_s = (1500 − 1440) / 1500",
+          "= 0.04 = 4%"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "induction-motors",
+        "machines"
+      ]
+    },
+    {
+      "id": "electrical-engineering-026",
+      "question": "A grid-connected synchronous motor is overexcited (field current raised above the level that gives unity power factor). How does it behave?",
+      "options": [
+        "It absorbs reactive power and draws a lagging current",
+        "It supplies reactive power and draws a leading current",
+        "It draws only real power at unity power factor",
+        "It speeds up slightly above synchronous speed"
+      ],
+      "answer": 1,
+      "explanation": "Raising the excitation lifts the internal EMF above the terminal voltage, so the machine draws a leading current and acts as a source of reactive power; this is why overexcited synchronous machines are used as synchronous condensers. Absorbing reactive power with a lagging current is the underexcited case, and the speed stays locked at synchronous speed either way.",
+      "optionNotes": [
+        "Describes an underexcited machine, whose internal EMF is too low.",
+        "Correct: the raised internal EMF drives a leading current, so the machine supplies reactive power.",
+        "Unity power factor occurs at one particular field current, which overexcitation exceeds.",
+        "A synchronous motor stays locked at synchronous speed whatever its excitation."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Field current sets the internal EMF and so the reactive power, while the speed stays synchronous.",
+        "columns": [
+          "",
+          "Underexcited",
+          "Normal",
+          "Overexcited"
+        ],
+        "rows": [
+          [
+            "Field current",
+            "low",
+            "medium",
+            "high"
+          ],
+          [
+            "Line current",
+            "lagging",
+            "in phase",
+            "leading"
+          ],
+          [
+            "Reactive power",
+            "absorbs",
+            "none",
+            "supplies"
+          ],
+          [
+            "Speed",
+            "synchronous",
+            "synchronous",
+            "synchronous"
+          ]
+        ],
+        "highlight": 3
+      },
+      "difficulty": "hard",
+      "tags": [
+        "synchronous-machines",
+        "power-factor"
+      ]
+    },
+    {
+      "id": "electrical-engineering-027",
+      "question": "A DC motor with an armature resistance of 0.5 Ω runs from a 220 V supply and develops a back EMF of 210 V. What is the armature current?",
+      "options": [
+        "440 A",
+        "420 A",
+        "20 A",
+        "5 A"
+      ],
+      "answer": 2,
+      "explanation": "I_a = (V − E_b)/R_a = (220 − 210)/0.5 = 20 A. 440 A is the current with no back EMF, as at standstill, which is why large DC motors need starting resistance; 420 A divides the back EMF itself by R_a.",
+      "optionNotes": [
+        "Ignores the back EMF; this is the current at standstill when starting.",
+        "Divides the back EMF by R_a instead of the difference between supply and back EMF.",
+        "Correct: (220 V − 210 V) / 0.5 Ω = 20 A.",
+        "Multiplies the 10 V difference by R_a instead of dividing by it."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "Only the difference between supply and back EMF, 10 V, appears across R_a, so I_a = 10 V / 0.5 Ω = 20 A.",
+        "svg": "<svg viewBox=\"0 0 360 180\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"50,79 50,40 100,40\" stroke=\"currentColor\" fill=\"none\"/><polyline class=\"hl\" points=\"100,40 110,40 113.3,33 120,47 126.7,33 133.3,47 140,33 146.7,47 150,40 160,40\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"160,40 230,40 230,79\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"230,111 230,150 50,150 50,111\" stroke=\"currentColor\" fill=\"none\"/><g><circle cx=\"50\" cy=\"95\" r=\"16\" stroke=\"currentColor\" fill=\"none\"/><text x=\"50\" y=\"93\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"50\" y=\"107\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text></g><g><circle cx=\"230\" cy=\"95\" r=\"16\" stroke=\"currentColor\" fill=\"none\"/><text x=\"230\" y=\"93\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"230\" y=\"107\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text></g><text x=\"72\" y=\"100\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">220 V</text><text x=\"130\" y=\"22\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">R_a = 0.5 Ω</text><text class=\"hl\" x=\"130\" y=\"66\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">10 V drop</text><text x=\"252\" y=\"92\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">back EMF</text><text x=\"252\" y=\"110\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">E_b = 210 V</text><g><line x1=\"160\" y1=\"150\" x2=\"129\" y2=\"150\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"120,150 129,154.5 129,145.5\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/></g><text x=\"140\" y=\"138\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">I_a = 20 A</text></svg>"
+      },
+      "difficulty": "medium",
+      "tags": [
+        "dc-machines",
+        "machines"
+      ]
+    },
+    {
+      "id": "electrical-engineering-028",
+      "question": "A bridge rectifier using silicon diodes (0.7 V drop each) and a large smoothing capacitor is fed from a 12 V RMS transformer secondary. What is the approximate DC output voltage at light load?",
+      "options": [
+        "15.6 V",
+        "16.3 V",
+        "12 V",
+        "10.6 V"
+      ],
+      "answer": 0,
+      "explanation": "The capacitor charges to the peak, 12 × √2 ≈ 17.0 V, minus two diode drops because current passes through two bridge diodes in each half cycle: 17.0 − 1.4 ≈ 15.6 V. 16.3 V subtracts only one diode drop, which would apply to a half-wave or centre-tapped full-wave rectifier.",
+      "optionNotes": [
+        "Correct: 12 V × √2 ≈ 17.0 V, minus two 0.7 V diode drops.",
+        "Subtracts only one diode drop, but two bridge diodes conduct in each half cycle.",
+        "Uses the RMS value; the capacitor charges to the peak of the waveform.",
+        "Subtracts the diode drops from the RMS value instead of from the peak."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "In each half cycle current passes through two bridge diodes in series (highlighted), so the capacitor charges to the peak minus 1.4 V.",
+        "svg": "<svg viewBox=\"0 0 340 180\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"60,40 270,40\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"60,140 270,140\" stroke=\"currentColor\" fill=\"none\"/><g class=\"hl\"><polyline points=\"60,90 60,72\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"52,72 68,72 60,58\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"52\" y1=\"58\" x2=\"68\" y2=\"58\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"60,58 60,40\" stroke=\"currentColor\" fill=\"none\"/></g><g><polyline points=\"60,140 60,122\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"52,122 68,122 60,108\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"52\" y1=\"108\" x2=\"68\" y2=\"108\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"60,108 60,90\" stroke=\"currentColor\" fill=\"none\"/></g><g><polyline points=\"140,90 140,72\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"132,72 148,72 140,58\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"132\" y1=\"58\" x2=\"148\" y2=\"58\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"140,58 140,40\" stroke=\"currentColor\" fill=\"none\"/></g><g class=\"hl\"><polyline points=\"140,140 140,122\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"132,122 148,122 140,108\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"132\" y1=\"108\" x2=\"148\" y2=\"108\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"140,108 140,90\" stroke=\"currentColor\" fill=\"none\"/></g><polyline points=\"60,90 84,90\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"116,90 140,90\" stroke=\"currentColor\" fill=\"none\"/><g><circle cx=\"100\" cy=\"90\" r=\"16\" stroke=\"currentColor\" fill=\"none\"/><path d=\"M91 90 q4.5 -11 9 0 q4.5 11 9 0\" stroke=\"currentColor\" fill=\"none\"/></g><circle cx=\"60\" cy=\"90\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"140\" cy=\"90\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><g><polyline points=\"210,40 210,85\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"197\" y1=\"85\" x2=\"223\" y2=\"85\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"197\" y1=\"95\" x2=\"223\" y2=\"95\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"210,95 210,140\" stroke=\"currentColor\" fill=\"none\"/></g><polyline points=\"270,40 270,60\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"270,60 270,70 263,73.3 277,80 263,86.7 277,93.3 263,100 277,106.7 270,110 270,120\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"270,120 270,140\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"210\" cy=\"40\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"210\" cy=\"140\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text class=\"hl\" x=\"46\" y=\"70\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"end\">0.7 V</text><text class=\"hl\" x=\"154\" y=\"120\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">0.7 V</text><text x=\"100\" y=\"164\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">AC in: 12 V RMS</text><text x=\"240\" y=\"30\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"240\" y=\"158\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text><text x=\"286\" y=\"86\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">≈ 15.6</text><text x=\"286\" y=\"102\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">V DC</text></svg>"
+      },
+      "difficulty": "hard",
+      "tags": [
+        "rectifiers",
+        "diodes"
+      ]
+    },
+    {
+      "id": "electrical-engineering-029",
+      "question": "A BJT operating in its active region has a current gain β = 100 and a base current of 20 µA. What is the collector current?",
+      "options": [
+        "2 mA",
+        "0.2 mA",
+        "20 mA",
+        "2.02 mA"
+      ],
+      "answer": 0,
+      "explanation": "I_C = β·I_B = 100 × 20 µA = 2 mA. 2.02 mA is the emitter current, I_E = I_C + I_B = (β + 1)·I_B, which is slightly larger than the collector current.",
+      "optionNotes": [
+        "Correct: I_C = 100 × 20 µA = 2 mA.",
+        "Is ten times too small, a slip converting microamps to milliamps.",
+        "Is ten times too large, a slip converting microamps to milliamps.",
+        "Is the emitter current, (β + 1) × I_B, not the collector current."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "β scales the base current into the collector current; the emitter carries both.",
+        "nodes": [
+          {
+            "label": "I_B",
+            "note": "20 µA"
+          },
+          {
+            "label": "I_C",
+            "note": "2 mA",
+            "highlight": true
+          },
+          {
+            "label": "I_E",
+            "note": "2.02 mA"
+          }
+        ],
+        "edges": [
+          "× β (100)",
+          "+ I_B"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "bjt",
+        "transistors"
+      ]
+    },
+    {
+      "id": "electrical-engineering-030",
+      "question": "A power MOSFET with R_DS(on) = 20 mΩ conducts a steady 10 A. What is its conduction loss?",
+      "options": [
+        "0.2 W",
+        "20 W",
+        "200 W",
+        "2 W"
+      ],
+      "answer": 3,
+      "explanation": "When fully on, the MOSFET behaves like a resistor, so P = I²·R = 10² × 0.02 = 2 W. The 0.2 figure is I × R, which is the 0.2 V drop across the device, not its power dissipation.",
+      "optionNotes": [
+        "Is I × R, which is the 0.2 V drop across the device rather than its power.",
+        "Uses 0.2 Ω in place of 20 mΩ, a milliohm conversion slip.",
+        "Uses 2 Ω in place of 20 mΩ, a hundredfold conversion slip.",
+        "Correct: (10 A)² × 0.02 Ω = 2 W."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "A fully-on MOSFET acts like a small resistor, so loss goes with the square of current.",
+        "lines": [
+          "P = I² · R_DS(on)",
+          "= (10 A)² × 0.02 Ω",
+          "= 100 × 0.02",
+          "= 2 W"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "mosfet",
+        "power-electronics"
+      ]
+    },
+    {
+      "id": "electrical-engineering-031",
+      "question": "An ideal op-amp inverting amplifier uses an input resistor of 10 kΩ and a feedback resistor of 100 kΩ. What is its voltage gain?",
+      "options": [
+        "+11 V/V",
+        "+10 V/V",
+        "−11 V/V",
+        "−10 V/V"
+      ],
+      "answer": 3,
+      "explanation": "The inverting gain is −R_f/R_in = −100 kΩ / 10 kΩ = −10 V/V. +11 V/V is the gain the same resistors would give in a non-inverting configuration, 1 + R_f/R_in.",
+      "optionNotes": [
+        "Is the non-inverting gain 1 + R_f/R_in, not the inverting gain.",
+        "Has the right size but drops the sign inversion of this configuration.",
+        "Adds the +1 of the non-inverting formula to the inverting gain.",
+        "Correct: −R_f/R_in = −100 kΩ / 10 kΩ = −10 V/V."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "The inverting input is a virtual ground, so the input current V_in / 10 kΩ flows through 100 kΩ and the output swings the opposite way.",
+        "svg": "<svg viewBox=\"0 0 340 175\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"40\" cy=\"70\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"43.5,70 60,70\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"60,70 70,70 73.3,63 80,77 86.7,63 93.3,77 100,63 106.7,77 110,70 120,70\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"120,70 160,70\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"140,70 140,30 170,30\" stroke=\"currentColor\" fill=\"none\"/><polyline class=\"hl\" points=\"170,30 180,30 183.3,23 190,37 196.7,23 203.3,37 210,23 216.7,37 220,30 230,30\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"230,30 260,30 260,90\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"160,50 160,130 230,90\" stroke=\"currentColor\" fill=\"none\"/><text x=\"170\" y=\"75\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text><text x=\"170\" y=\"115\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><polyline points=\"230,90 296.5,90\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"300\" cy=\"90\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"160,110 140,110 140,135\" stroke=\"currentColor\" fill=\"none\"/><g><line x1=\"130\" y1=\"135\" x2=\"150\" y2=\"135\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"134\" y1=\"140\" x2=\"146\" y2=\"140\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"138\" y1=\"145\" x2=\"142\" y2=\"145\" stroke=\"currentColor\" fill=\"none\"/></g><circle cx=\"140\" cy=\"70\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"260\" cy=\"90\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"32\" y=\"74\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"end\">V_in</text><text x=\"90\" y=\"55\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">10 kΩ</text><text x=\"200\" y=\"16\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">100 kΩ</text><text x=\"300\" y=\"78\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">V_out</text><text class=\"hl\" x=\"240\" y=\"165\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">gain = −R_f / R_in = −10</text></svg>"
+      },
+      "difficulty": "easy",
+      "tags": [
+        "op-amps"
+      ]
+    },
+    {
+      "id": "electrical-engineering-032",
+      "question": "A non-inverting op-amp amplifier has a 47 kΩ feedback resistor and a 4.7 kΩ resistor from the inverting input to ground. What is the output for a 0.5 V DC input?",
+      "options": [
+        "5.5 V",
+        "5.0 V",
+        "−5.0 V",
+        "0.55 V"
+      ],
+      "answer": 0,
+      "explanation": "The non-inverting gain is 1 + R_f/R_g = 1 + 47/4.7 = 11, so V_out = 11 × 0.5 = 5.5 V. 5.0 V uses R_f/R_g alone, forgetting the +1, and −5.0 V wrongly applies the inverting-amplifier formula.",
+      "optionNotes": [
+        "Correct: gain = 1 + 47/4.7 = 11, so 11 × 0.5 V = 5.5 V.",
+        "Uses R_f/R_g = 10 alone, forgetting the +1 in the non-inverting gain.",
+        "Applies the inverting formula, but the signal drives the non-inverting input.",
+        "Is the output for a gain of 1.1, a decimal slip in 47/4.7."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "The divider feeds V_out × 4.7 / 51.7 back to the inverting input, which must equal V_in, so the gain is 51.7 / 4.7 = 11.",
+        "svg": "<svg viewBox=\"0 0 360 205\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"40\" cy=\"70\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"43.5,70 170,70\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"170,50 170,130 240,90\" stroke=\"currentColor\" fill=\"none\"/><text x=\"180\" y=\"75\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"180\" y=\"115\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text><polyline points=\"170,110 80,110 80,120\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"80,120 80,125 73,128.3 87,135 73,141.7 87,148.3 73,155 87,161.7 80,165 80,170\" stroke=\"currentColor\" fill=\"none\"/><g><line x1=\"70\" y1=\"170\" x2=\"90\" y2=\"170\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"74\" y1=\"175\" x2=\"86\" y2=\"175\" stroke=\"currentColor\" fill=\"none\"/><line x1=\"78\" y1=\"180\" x2=\"82\" y2=\"180\" stroke=\"currentColor\" fill=\"none\"/></g><polyline points=\"140,110 140,150 170,150\" stroke=\"currentColor\" fill=\"none\"/><polyline class=\"hl\" points=\"170,150 180,150 183.3,143 190,157 196.7,143 203.3,157 210,143 216.7,157 220,150 230,150\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"230,150 270,150 270,90\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"240,90 316.5,90\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"320\" cy=\"90\" r=\"3.5\" stroke=\"currentColor\" fill=\"none\"/><circle cx=\"140\" cy=\"110\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"270\" cy=\"90\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"90\" y=\"58\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">V_in = 0.5 V</text><text x=\"93\" y=\"150\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">4.7 kΩ</text><text x=\"200\" y=\"174\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">47 kΩ</text><text x=\"300\" y=\"78\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">V_out = 5.5 V</text><text class=\"hl\" x=\"240\" y=\"197\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">gain = 1 + 47/4.7 = 11</text></svg>"
+      },
+      "difficulty": "medium",
+      "tags": [
+        "op-amps"
+      ]
+    },
+    {
+      "id": "electrical-engineering-033",
+      "question": "Which pair of assumptions is used to analyze an ideal op-amp circuit with negative feedback?",
+      "options": [
+        "The output current is zero and the two inputs are at equal voltage",
+        "The output sits at a supply rail and the inputs draw no current",
+        "The two inputs are at equal voltage and draw no input current",
+        "The inputs draw current but the output impedance is infinite"
+      ],
+      "answer": 2,
+      "explanation": "With infinite open-loop gain, negative feedback forces V+ = V− (the virtual short), and infinite input impedance means no current flows into either input. The output can supply whatever current the circuit needs (its ideal output impedance is zero), so a zero output current is not an assumption; sitting at a rail happens only without negative feedback, as in a comparator.",
+      "optionNotes": [
+        "The ideal output can supply any current the circuit demands, so its current is not assumed to be zero.",
+        "Sitting at a rail describes open-loop or comparator use, not a circuit with negative feedback.",
+        "Correct: the virtual short (V+ = V−) plus zero input current solve most ideal op-amp circuits.",
+        "An ideal op-amp draws no input current and has zero, not infinite, output impedance."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Two ideal properties give the two working rules; the output is free to supply whatever current is needed.",
+        "columns": [
+          "Ideal property",
+          "Value",
+          "Analysis rule"
+        ],
+        "rows": [
+          [
+            "Input impedance",
+            "infinite",
+            "inputs draw no current"
+          ],
+          [
+            "Open-loop gain",
+            "infinite",
+            "V+ = V− with feedback"
+          ],
+          [
+            "Output impedance",
+            "zero",
+            "output supplies any current"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "op-amps"
+      ]
+    },
+    {
+      "id": "electrical-engineering-034",
+      "question": "An op-amp with a gain-bandwidth product of 1 MHz is used as a non-inverting amplifier with a closed-loop gain of 20 V/V. What is the approximate closed-loop bandwidth?",
+      "options": [
+        "20 MHz",
+        "50 kHz",
+        "1 MHz",
+        "5 kHz"
+      ],
+      "answer": 1,
+      "explanation": "For an internally compensated (single-pole) op-amp, gain × bandwidth is roughly constant, so BW ≈ 1 MHz / 20 = 50 kHz. 20 MHz multiplies instead of dividing; feedback trades gain for bandwidth, so the closed-loop bandwidth can never exceed the GBW.",
+      "optionNotes": [
+        "Multiplies the GBW by the gain instead of dividing.",
+        "Correct: 1 MHz / 20 = 50 kHz.",
+        "Is the bandwidth only at unity gain, as in a voltage follower.",
+        "Divides by 200 instead of 20, a factor-of-ten slip."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "The closed-loop gain of 20 (26 dB) stays flat until it meets the open-loop roll-off, at 1 MHz / 20 = 50 kHz.",
+        "xLabel": "frequency, log10(Hz): 3 = 1 kHz, 6 = 1 MHz",
+        "yLabel": "gain (dB)",
+        "series": [
+          {
+            "label": "open loop",
+            "points": [
+              [
+                1,
+                96.99
+              ],
+              [
+                1.25,
+                93.81
+              ],
+              [
+                1.5,
+                89.59
+              ],
+              [
+                1.75,
+                84.86
+              ],
+              [
+                2,
+                79.96
+              ],
+              [
+                2.25,
+                74.99
+              ],
+              [
+                2.5,
+                70
+              ],
+              [
+                2.75,
+                65
+              ],
+              [
+                3,
+                60
+              ],
+              [
+                3.25,
+                55
+              ],
+              [
+                3.5,
+                50
+              ],
+              [
+                3.75,
+                45
+              ],
+              [
+                4,
+                40
+              ],
+              [
+                4.25,
+                35
+              ],
+              [
+                4.5,
+                30
+              ],
+              [
+                4.75,
+                25
+              ],
+              [
+                5,
+                20
+              ],
+              [
+                5.25,
+                15
+              ],
+              [
+                5.5,
+                10
+              ],
+              [
+                5.75,
+                5
+              ],
+              [
+                6,
+                0
+              ],
+              [
+                6.25,
+                -5
+              ],
+              [
+                6.5,
+                -10
+              ],
+              [
+                6.75,
+                -15
+              ],
+              [
+                7,
+                -20
+              ]
+            ]
+          },
+          {
+            "label": "closed loop, gain 20",
+            "points": [
+              [
+                1,
+                26.02
+              ],
+              [
+                1.25,
+                26.02
+              ],
+              [
+                1.5,
+                26.02
+              ],
+              [
+                1.75,
+                26.02
+              ],
+              [
+                2,
+                26.02
+              ],
+              [
+                2.25,
+                26.02
+              ],
+              [
+                2.5,
+                26.02
+              ],
+              [
+                2.75,
+                26.02
+              ],
+              [
+                3,
+                26.02
+              ],
+              [
+                3.25,
+                26.02
+              ],
+              [
+                3.5,
+                26
+              ],
+              [
+                3.75,
+                25.97
+              ],
+              [
+                4,
+                25.85
+              ],
+              [
+                4.25,
+                25.5
+              ],
+              [
+                4.5,
+                24.56
+              ],
+              [
+                4.75,
+                22.47
+              ],
+              [
+                5,
+                19.03
+              ],
+              [
+                5.25,
+                14.67
+              ],
+              [
+                5.5,
+                9.89
+              ],
+              [
+                5.75,
+                4.97
+              ],
+              [
+                6,
+                -0.01
+              ],
+              [
+                6.25,
+                -5
+              ],
+              [
+                6.5,
+                -10
+              ],
+              [
+                6.75,
+                -15
+              ],
+              [
+                7,
+                -20
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 4.7,
+            "y": 23,
+            "label": "−3 dB at 50 kHz"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "op-amps",
+        "frequency-response"
+      ]
+    },
+    {
+      "id": "electrical-engineering-035",
+      "question": "What is the cutoff frequency of a first-order RC low-pass filter with R = 1 kΩ and C = 159 nF?",
+      "options": [
+        "1 kHz",
+        "6.29 kHz",
+        "159 Hz",
+        "100 Hz"
+      ],
+      "answer": 0,
+      "explanation": "f_c = 1/(2πRC), and 2π × 1000 Ω × 159 nF ≈ 0.001 s, so f_c ≈ 1 kHz. 6.29 kHz comes from 1/(RC) ≈ 6290 rad/s, which is the angular cutoff frequency mislabeled as hertz.",
+      "optionNotes": [
+        "Correct: 1 / (2π × 1000 Ω × 159 nF) ≈ 1 kHz.",
+        "Is 1/(RC) in rad/s mislabeled as hertz.",
+        "Divides by 2π one more time than needed.",
+        "Is a factor-of-ten slip in the nanofarad conversion."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "The RC low-pass response is flat at low frequency, is down 3 dB at f_c = 1/(2πRC) ≈ 1 kHz, and then falls 20 dB per decade.",
+        "xLabel": "frequency, log10(Hz): 3 = 1 kHz",
+        "yLabel": "gain (dB)",
+        "series": [
+          {
+            "label": "|H(f)|",
+            "points": [
+              [
+                1,
+                0
+              ],
+              [
+                1.2,
+                0
+              ],
+              [
+                1.4,
+                0
+              ],
+              [
+                1.6,
+                -0.01
+              ],
+              [
+                1.8,
+                -0.02
+              ],
+              [
+                2,
+                -0.04
+              ],
+              [
+                2.2,
+                -0.11
+              ],
+              [
+                2.4,
+                -0.27
+              ],
+              [
+                2.6,
+                -0.64
+              ],
+              [
+                2.8,
+                -1.46
+              ],
+              [
+                3,
+                -3.01
+              ],
+              [
+                3.2,
+                -5.46
+              ],
+              [
+                3.4,
+                -8.64
+              ],
+              [
+                3.6,
+                -12.27
+              ],
+              [
+                3.8,
+                -16.11
+              ],
+              [
+                4,
+                -20.04
+              ],
+              [
+                4.2,
+                -24.02
+              ],
+              [
+                4.4,
+                -28.01
+              ],
+              [
+                4.6,
+                -32
+              ],
+              [
+                4.8,
+                -36
+              ],
+              [
+                5,
+                -40
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 3,
+            "y": -3,
+            "label": "−3 dB at 1 kHz"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "filters",
+        "cutoff-frequency"
+      ]
+    },
+    {
+      "id": "electrical-engineering-036",
+      "question": "An amplifier has a voltage gain of 100 V/V, with equal input and output impedances. What is its gain in decibels?",
+      "options": [
+        "20 dB",
+        "10 dB",
+        "40 dB",
+        "100 dB"
+      ],
+      "answer": 2,
+      "explanation": "For a voltage ratio, gain = 20·log10(100) = 20 × 2 = 40 dB. 20 dB comes from applying the power formula 10·log10 to a voltage ratio; the factor 20 is needed because power is proportional to voltage squared.",
+      "optionNotes": [
+        "Applies 10·log10, meant for power ratios, to a voltage ratio.",
+        "Corresponds to a power ratio of 10, not a voltage ratio of 100.",
+        "Correct: 20 × log10(100) = 20 × 2 = 40 dB.",
+        "Takes the ratio itself as the decibel value without the logarithm."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Voltage ratios use 20·log10 because power goes as voltage squared.",
+        "lines": [
+          "Gain (dB) = 20 · log10(V_out / V_in)",
+          "= 20 · log10(100)",
+          "= 20 × 2",
+          "= 40 dB"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "decibels"
+      ]
+    },
+    {
+      "id": "electrical-engineering-037",
+      "question": "A 4-bit DAC produces 1 V per LSB, with 0 V output for the code 0000. What is the output for the input code 1011?",
+      "options": [
+        "3 V",
+        "13 V",
+        "8 V",
+        "11 V"
+      ],
+      "answer": 3,
+      "explanation": "Binary 1011 is 8 + 0 + 2 + 1 = 11, so the output is 11 × 1 V = 11 V. 13 V comes from reading the bits in reverse order (1101), treating the rightmost bit as the most significant.",
+      "optionNotes": [
+        "Counts the 1 bits instead of weighting them by position.",
+        "Reads the bits in reverse, treating 1011 as 1101.",
+        "Counts only the most significant bit and ignores the others.",
+        "Correct: 8 + 0 + 2 + 1 = 11 steps of 1 V."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "The leftmost bit is the most significant: 8 V + 0 V + 2 V + 1 V = 11 V.",
+        "columns": [
+          "Bit position",
+          "3 (MSB)",
+          "2",
+          "1",
+          "0 (LSB)"
+        ],
+        "rows": [
+          [
+            "Code bit",
+            "1",
+            "0",
+            "1",
+            "1"
+          ],
+          [
+            "Weight",
+            "8 V",
+            "4 V",
+            "2 V",
+            "1 V"
+          ],
+          [
+            "Contribution",
+            "8 V",
+            "0 V",
+            "2 V",
+            "1 V"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "dac",
+        "digital"
+      ]
+    },
+    {
+      "id": "electrical-engineering-038",
+      "question": "Which expression is equivalent to the Boolean function F = A·B + A·B' + A'·B, where ' denotes NOT?",
+      "options": [
+        "A·B",
+        "A + B",
+        "A XOR B",
+        "1"
+      ],
+      "answer": 1,
+      "explanation": "A·B + A·B' = A·(B + B') = A, so F = A + A'·B, which simplifies to A + B. A XOR B is just the last two terms (A·B' + A'·B); including the A·B term turns it into the full OR.",
+      "optionNotes": [
+        "Is only the first term; the other two terms make F true in more cases.",
+        "Correct: A·B + A·B' = A, and A + A'·B = A + B.",
+        "Is only the last two terms; the A·B term also makes F true when both inputs are 1.",
+        "Would require F = 1 when A = B = 0, but no term is true there."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "F is 1 whenever A or B is 1, exactly matching the A + B column; the A·B term covers the 1 1 row that XOR would miss.",
+        "columns": [
+          "A B",
+          "A·B",
+          "A·B'",
+          "A'·B",
+          "F",
+          "A + B"
+        ],
+        "rows": [
+          [
+            "0 0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0 1",
+            "0",
+            "0",
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "1 0",
+            "0",
+            "1",
+            "0",
+            "1",
+            "1"
+          ],
+          [
+            "1 1",
+            "1",
+            "0",
+            "0",
+            "1",
+            "1"
+          ]
+        ],
+        "highlight": 4
+      },
+      "difficulty": "medium",
+      "tags": [
+        "boolean-algebra",
+        "digital"
+      ]
+    },
+    {
+      "id": "electrical-engineering-039",
+      "question": "A JK flip-flop has J = 1 and K = 1. What happens to its output Q at the next active clock edge?",
+      "options": [
+        "Q is reset to 0",
+        "Q is set to 1",
+        "Q holds its previous value",
+        "Q toggles to its complement"
+      ],
+      "answer": 3,
+      "explanation": "J = K = 1 is the toggle condition: Q becomes its complement on every active edge, which is why JK flip-flops with both inputs high are used as divide-by-two stages in counters. Holding the previous value corresponds to J = K = 0.",
+      "optionNotes": [
+        "Is the J = 0, K = 1 case.",
+        "Is the J = 1, K = 0 case.",
+        "Is the J = 0, K = 0 case.",
+        "Correct: J = K = 1 makes Q flip on every active clock edge."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "With J = K = 1, Q flips at every rising clock edge, so it runs at half the clock frequency.",
+        "xLabel": "time (clock half-periods)",
+        "yLabel": "Q (bottom), CLK (top)",
+        "series": [
+          {
+            "label": "CLK",
+            "points": [
+              [
+                0,
+                1.5
+              ],
+              [
+                1,
+                1.5
+              ],
+              [
+                1,
+                2.5
+              ],
+              [
+                2,
+                2.5
+              ],
+              [
+                2,
+                1.5
+              ],
+              [
+                3,
+                1.5
+              ],
+              [
+                3,
+                2.5
+              ],
+              [
+                4,
+                2.5
+              ],
+              [
+                4,
+                1.5
+              ],
+              [
+                5,
+                1.5
+              ],
+              [
+                5,
+                2.5
+              ],
+              [
+                6,
+                2.5
+              ],
+              [
+                6,
+                1.5
+              ],
+              [
+                7,
+                1.5
+              ],
+              [
+                7,
+                2.5
+              ],
+              [
+                8,
+                2.5
+              ]
+            ]
+          },
+          {
+            "label": "Q",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                3,
+                1
+              ],
+              [
+                3,
+                0
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                5,
+                1
+              ],
+              [
+                7,
+                1
+              ],
+              [
+                7,
+                0
+              ],
+              [
+                8,
+                0
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 1,
+            "y": 1,
+            "label": "toggle"
+          },
+          {
+            "x": 3,
+            "y": 0,
+            "label": "toggle"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "flip-flops",
+        "digital"
+      ]
+    },
+    {
+      "id": "electrical-engineering-040",
+      "question": "A signal contains frequency components up to 20 kHz. Above what sampling rate must it be sampled to avoid aliasing?",
+      "options": [
+        "40 kHz",
+        "20 kHz",
+        "10 kHz",
+        "80 kHz"
+      ],
+      "answer": 0,
+      "explanation": "The Nyquist criterion requires a sampling rate greater than twice the highest frequency present: 2 × 20 kHz = 40 kHz, which is why CD audio uses 44.1 kHz. Sampling at 20 kHz gives only one sample per cycle of the top frequency, so that tone would alias down to DC.",
+      "optionNotes": [
+        "Correct: the rate must exceed 2 × 20 kHz = 40 kHz.",
+        "Gives only one sample per cycle of the 20 kHz component, which then aliases to DC.",
+        "Is half the highest frequency, far below the Nyquist rate.",
+        "Is four times the highest frequency; it works but is not the minimum asked for."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "The sampling rate must exceed twice the highest frequency present, so practical systems sit a little above 40 kHz.",
+        "nodes": [
+          {
+            "label": "Highest frequency",
+            "note": "20 kHz"
+          },
+          {
+            "label": "Nyquist rate",
+            "note": "2 × 20 = 40 kHz",
+            "highlight": true
+          },
+          {
+            "label": "Practical rate",
+            "note": "e.g. 44.1 kHz"
+          }
+        ],
+        "edges": [
+          "× 2",
+          "sample above"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "sampling",
+        "adc"
+      ]
+    },
+    {
+      "id": "electrical-engineering-041",
+      "question": "A 7 kHz sine wave is sampled at 10 kHz with no anti-aliasing filter. At what frequency does it appear in the sampled data?",
+      "options": [
+        "7 kHz",
+        "17 kHz",
+        "3 kHz",
+        "1.5 kHz"
+      ],
+      "answer": 2,
+      "explanation": "The Nyquist frequency is 10/2 = 5 kHz, so the 7 kHz tone folds back to |7 − 10| = 3 kHz. It would only appear at 7 kHz if the sampling rate exceeded 14 kHz; 17 kHz (7 + 10) is another image that also lies outside the 0 to 5 kHz band the samples can represent.",
+      "optionNotes": [
+        "Would need a sampling rate above 14 kHz; 7 kHz lies above the 5 kHz Nyquist limit.",
+        "Is another image at 7 + 10 kHz, which also lies outside the representable band.",
+        "Correct: 7 kHz folds about 5 kHz down to |7 − 10| = 3 kHz.",
+        "Halves the true alias; folding about 5 kHz gives 3 kHz, not half of it."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Sampled every 0.1 ms, the 7 kHz wave and a 3 kHz wave pass through exactly the same sample points, so they cannot be told apart.",
+        "xLabel": "time (ms)",
+        "yLabel": "amplitude",
+        "series": [
+          {
+            "label": "7 kHz input",
+            "points": [
+              [
+                0,
+                1
+              ],
+              [
+                0.01,
+                0.905
+              ],
+              [
+                0.02,
+                0.637
+              ],
+              [
+                0.03,
+                0.249
+              ],
+              [
+                0.04,
+                -0.187
+              ],
+              [
+                0.05,
+                -0.588
+              ],
+              [
+                0.06,
+                -0.876
+              ],
+              [
+                0.07,
+                -0.998
+              ],
+              [
+                0.08,
+                -0.93
+              ],
+              [
+                0.09,
+                -0.685
+              ],
+              [
+                0.1,
+                -0.309
+              ],
+              [
+                0.11,
+                0.125
+              ],
+              [
+                0.12,
+                0.536
+              ],
+              [
+                0.13,
+                0.844
+              ],
+              [
+                0.14,
+                0.992
+              ],
+              [
+                0.15,
+                0.951
+              ],
+              [
+                0.16,
+                0.729
+              ],
+              [
+                0.17,
+                0.368
+              ],
+              [
+                0.18,
+                -0.063
+              ],
+              [
+                0.19,
+                -0.482
+              ],
+              [
+                0.2,
+                -0.809
+              ],
+              [
+                0.21,
+                -0.982
+              ],
+              [
+                0.22,
+                -0.969
+              ],
+              [
+                0.23,
+                -0.771
+              ],
+              [
+                0.24,
+                -0.426
+              ],
+              [
+                0.25,
+                0
+              ],
+              [
+                0.26,
+                0.426
+              ],
+              [
+                0.27,
+                0.771
+              ],
+              [
+                0.28,
+                0.969
+              ],
+              [
+                0.29,
+                0.982
+              ],
+              [
+                0.3,
+                0.809
+              ]
+            ]
+          },
+          {
+            "label": "3 kHz alias",
+            "points": [
+              [
+                0,
+                1
+              ],
+              [
+                0.01,
+                0.982
+              ],
+              [
+                0.02,
+                0.93
+              ],
+              [
+                0.03,
+                0.844
+              ],
+              [
+                0.04,
+                0.729
+              ],
+              [
+                0.05,
+                0.588
+              ],
+              [
+                0.06,
+                0.426
+              ],
+              [
+                0.07,
+                0.249
+              ],
+              [
+                0.08,
+                0.063
+              ],
+              [
+                0.09,
+                -0.125
+              ],
+              [
+                0.1,
+                -0.309
+              ],
+              [
+                0.11,
+                -0.482
+              ],
+              [
+                0.12,
+                -0.637
+              ],
+              [
+                0.13,
+                -0.771
+              ],
+              [
+                0.14,
+                -0.876
+              ],
+              [
+                0.15,
+                -0.951
+              ],
+              [
+                0.16,
+                -0.992
+              ],
+              [
+                0.17,
+                -0.998
+              ],
+              [
+                0.18,
+                -0.969
+              ],
+              [
+                0.19,
+                -0.905
+              ],
+              [
+                0.2,
+                -0.809
+              ],
+              [
+                0.21,
+                -0.685
+              ],
+              [
+                0.22,
+                -0.536
+              ],
+              [
+                0.23,
+                -0.368
+              ],
+              [
+                0.24,
+                -0.187
+              ],
+              [
+                0.25,
+                0
+              ],
+              [
+                0.26,
+                0.187
+              ],
+              [
+                0.27,
+                0.368
+              ],
+              [
+                0.28,
+                0.536
+              ],
+              [
+                0.29,
+                0.685
+              ],
+              [
+                0.3,
+                0.809
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 0.1,
+            "y": -0.309,
+            "label": "samples agree"
+          },
+          {
+            "x": 0.2,
+            "y": -0.809
+          },
+          {
+            "x": 0.3,
+            "y": 0.809
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "sampling",
+        "aliasing"
+      ]
+    },
+    {
+      "id": "electrical-engineering-042",
+      "question": "An 8-bit ADC has a full-scale input range of 0 to 2.56 V. What voltage does one LSB (one code step) represent?",
+      "options": [
+        "10 mV",
+        "20 mV",
+        "320 mV",
+        "1 mV"
+      ],
+      "answer": 0,
+      "explanation": "8 bits give 2^8 = 256 codes, so one step is 2.56 V / 256 = 10 mV. 320 mV divides by the number of bits (8) rather than the number of codes, and 20 mV uses 2^7 = 128 codes.",
+      "optionNotes": [
+        "Correct: 2.56 V / 256 = 10 mV.",
+        "Uses 2^7 = 128 codes instead of 2^8 = 256.",
+        "Divides by the number of bits, 8, rather than the number of codes.",
+        "Is a factor-of-ten slip; 2.56 V / 256 is 0.01 V, not 0.001 V."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "The full-scale range is split into 2^N equal steps.",
+        "lines": [
+          "Codes = 2^8 = 256",
+          "LSB = full scale / codes",
+          "= 2.56 V / 256",
+          "= 10 mV"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "adc"
+      ]
+    },
+    {
+      "id": "electrical-engineering-043",
+      "question": "An ideal buck converter in continuous conduction is fed from 24 V and switched at a duty cycle of 25%. What is its output voltage?",
+      "options": [
+        "18 V",
+        "32 V",
+        "96 V",
+        "6 V"
+      ],
+      "answer": 3,
+      "explanation": "For an ideal buck converter V_out = D·V_in = 0.25 × 24 = 6 V. 32 V applies the boost formula V_in/(1 − D), and 18 V uses (1 − D) in place of D.",
+      "optionNotes": [
+        "Uses (1 − D) × V_in, the off-time fraction instead of the duty cycle.",
+        "Applies the boost formula V_in/(1 − D) to a buck converter.",
+        "Divides by D instead of multiplying, which would step the voltage up.",
+        "Correct: 0.25 × 24 V = 6 V."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "The switch node is at 24 V for a quarter of each period, so the LC filter delivers the average, D × 24 V = 6 V.",
+        "xLabel": "time (µs)",
+        "yLabel": "voltage (V)",
+        "series": [
+          {
+            "label": "switch node",
+            "points": [
+              [
+                0,
+                24
+              ],
+              [
+                1,
+                24
+              ],
+              [
+                1,
+                0
+              ],
+              [
+                4,
+                0
+              ],
+              [
+                4,
+                24
+              ],
+              [
+                5,
+                24
+              ],
+              [
+                5,
+                0
+              ],
+              [
+                8,
+                0
+              ],
+              [
+                8,
+                24
+              ],
+              [
+                9,
+                24
+              ],
+              [
+                9,
+                0
+              ],
+              [
+                12,
+                0
+              ]
+            ]
+          },
+          {
+            "label": "average output",
+            "points": [
+              [
+                0,
+                6
+              ],
+              [
+                3,
+                6
+              ],
+              [
+                6,
+                6
+              ],
+              [
+                9,
+                6
+              ],
+              [
+                12,
+                6
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 6,
+            "y": 6,
+            "label": "6 V average"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "buck-converter",
+        "power-electronics"
+      ]
+    },
+    {
+      "id": "electrical-engineering-044",
+      "question": "An ideal boost converter in continuous conduction must produce 48 V from a 12 V input. What duty cycle is required?",
+      "options": [
+        "25%",
+        "75%",
+        "80%",
+        "50%"
+      ],
+      "answer": 1,
+      "explanation": "V_out = V_in/(1 − D), so 1 − D = 12/48 = 0.25 and D = 0.75 = 75%. 25% is the value of (1 − D), the fraction of each period the switch is off, not the duty cycle.",
+      "optionNotes": [
+        "Is 1 − D, the off-time fraction, mistaken for the duty cycle.",
+        "Correct: 1 − D = 12/48 = 0.25, so D = 75%.",
+        "Would give 12 V / 0.2 = 60 V, more than required.",
+        "Would give 12 V / 0.5 = 24 V, only double the input."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Rearranging the boost relation gives the off-time fraction first, then the duty cycle.",
+        "lines": [
+          "V_out = V_in / (1 − D)",
+          "1 − D = V_in / V_out = 12 / 48 = 0.25",
+          "D = 1 − 0.25",
+          "= 0.75 = 75%"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "boost-converter",
+        "pwm",
+        "power-electronics"
+      ]
+    },
+    {
+      "id": "electrical-engineering-045",
+      "question": "What condition causes an RCD (residual-current device, called a GFCI in North America) to trip?",
+      "options": [
+        "Current exceeding the circuit's rated load current",
+        "Supply voltage rising above its nominal value",
+        "A difference between the live and neutral currents",
+        "A drop in the supply frequency"
+      ],
+      "answer": 2,
+      "explanation": "An RCD compares the currents in the live and neutral conductors; an imbalance (typically 30 mA for an RCD, about 5 mA for a GFCI) means current is leaking to earth, possibly through a person. Overcurrent protection is the job of fuses and circuit breakers, which a plain RCD does not provide.",
+      "optionNotes": [
+        "Overcurrent is detected by fuses and circuit breakers, not by a plain RCD.",
+        "Overvoltage needs a different device, such as a surge protector.",
+        "Correct: an imbalance means current is returning by another path, such as through earth or a person.",
+        "Frequency is watched by grid protection, not by household RCDs."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "The RCD's core senses live and neutral together; any difference means current is leaking to earth.",
+        "nodes": [
+          {
+            "label": "Live current",
+            "note": "out to load"
+          },
+          {
+            "label": "Neutral current",
+            "note": "back from load"
+          },
+          {
+            "label": "Residual current",
+            "note": "leakage to earth",
+            "highlight": true
+          },
+          {
+            "label": "Trip",
+            "note": "contacts open"
+          }
+        ],
+        "edges": [
+          "compared with",
+          "difference",
+          "above rating"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "protection",
+        "rcd"
+      ]
+    },
+    {
+      "id": "electrical-engineering-046",
+      "question": "Why is the exposed metal case of a Class I appliance connected to protective earth?",
+      "options": [
+        "To carry part of the normal load current and reduce neutral heating",
+        "To raise the appliance's power factor by bleeding off reactive current",
+        "To keep the fuse from blowing when the case is accidentally touched",
+        "To give fault current a low-impedance path so the fuse or breaker operates quickly"
+      ],
+      "answer": 3,
+      "explanation": "If a live conductor touches the case, the earth path carries a large fault current that blows the fuse or trips the breaker quickly, limiting how long the case sits at a dangerous voltage. Keeping the fuse from blowing is the opposite of the intent: fast disconnection is the whole point of earthing.",
+      "optionNotes": [
+        "The earth conductor carries no current in normal operation.",
+        "Earthing the case has no effect on the appliance's power factor.",
+        "Gets the goal backwards: earthing exists to make the fuse blow quickly during a fault.",
+        "Correct: the low-impedance fault path makes the fuse or breaker disconnect the supply quickly."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Earthing turns a dangerous live case into a large fault current that the protective device clears quickly.",
+        "nodes": [
+          {
+            "label": "Live touches case"
+          },
+          {
+            "label": "Fault current",
+            "note": "through earth wire",
+            "highlight": true
+          },
+          {
+            "label": "Fuse or breaker",
+            "note": "operates"
+          },
+          {
+            "label": "Case safe",
+            "note": "supply cut"
+          }
+        ],
+        "edges": [
+          "low-impedance path",
+          "large current",
+          "disconnects"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "earthing",
+        "protection"
+      ]
+    },
+    {
+      "id": "electrical-engineering-047",
+      "question": "The magnetic flux through a 100-turn coil changes uniformly by 0.02 Wb in 0.1 s. What EMF is induced?",
+      "options": [
+        "0.2 V",
+        "20 V",
+        "2 V",
+        "200 V"
+      ],
+      "answer": 1,
+      "explanation": "By Faraday's law, EMF = N·ΔΦ/Δt = 100 × 0.02/0.1 = 100 × 0.2 = 20 V. 0.2 V is the EMF of a single turn, obtained by forgetting to multiply by the number of turns.",
+      "optionNotes": [
+        "Is the EMF of a single turn; it must be multiplied by N = 100.",
+        "Correct: 100 × 0.02 Wb / 0.1 s = 20 V.",
+        "Multiplies N by ΔΦ (100 × 0.02 = 2) but forgets to divide by Δt.",
+        "Is a factor-of-ten slip when dividing by 0.1 s."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Every turn links the changing flux, so the EMF per turn is multiplied by N.",
+        "lines": [
+          "EMF = N · ΔΦ / Δt",
+          "= 100 × 0.02 Wb / 0.1 s",
+          "= 100 × 0.2 V",
+          "= 20 V"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "faraday",
+        "electromagnetism"
+      ]
+    },
+    {
+      "id": "electrical-engineering-048",
+      "question": "Which statement expresses Lenz's law?",
+      "options": [
+        "An induced current flows in a direction that opposes the change in flux causing it",
+        "The induced EMF is proportional to the rate of change of the magnetic flux",
+        "An induced current always flows so as to reinforce the original magnetic field",
+        "The force on a current-carrying conductor is perpendicular to the magnetic field"
+      ],
+      "answer": 0,
+      "explanation": "Lenz's law gives the direction of the induced current: it opposes the change that produced it, which is the origin of the minus sign in EMF = −N·dΦ/dt. Proportionality to the rate of change of flux is Faraday's law, which gives the magnitude rather than the direction.",
+      "optionNotes": [
+        "Correct: the induced current opposes the change in flux that causes it.",
+        "Is Faraday's law, which gives the size of the EMF rather than its direction.",
+        "Gets the direction backwards; reinforcing the change would create energy from nothing.",
+        "Describes the motor effect (F = B·I·L), not induction."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Faraday's law says an EMF appears; Lenz's law says the resulting current makes a field that pushes back against the change.",
+        "nodes": [
+          {
+            "label": "N pole approaches",
+            "note": "magnet moves in"
+          },
+          {
+            "label": "Flux rises",
+            "note": "through the coil"
+          },
+          {
+            "label": "Induced current",
+            "note": "flows in coil"
+          },
+          {
+            "label": "Coil face becomes N",
+            "note": "repels the magnet",
+            "highlight": true
+          }
+        ],
+        "edges": [
+          "",
+          "Faraday: EMF",
+          "Lenz: opposes"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "lenz",
+        "electromagnetism"
+      ]
+    },
+    {
+      "id": "electrical-engineering-049",
+      "question": "A battery has an EMF of 12 V and an internal resistance of 0.1 Ω. What is its terminal voltage while delivering 20 A to a load?",
+      "options": [
+        "12 V",
+        "2 V",
+        "14 V",
+        "10 V"
+      ],
+      "answer": 3,
+      "explanation": "The internal resistance drops I·r = 20 × 0.1 = 2 V, so the terminal voltage is 12 − 2 = 10 V. 14 V adds the drop instead of subtracting it, which would be the case while the battery is being charged at 20 A.",
+      "optionNotes": [
+        "Is the open-circuit EMF, ignoring the drop across the internal resistance.",
+        "Is the drop across the internal resistance, not the terminal voltage.",
+        "Adds the internal drop, which applies only while the battery is being charged.",
+        "Correct: 12 V − 20 A × 0.1 Ω = 10 V."
+      ],
+      "figure": {
+        "type": "svg",
+        "caption": "The load current also flows through the internal resistance, which drops 2 V before the terminals.",
+        "svg": "<svg viewBox=\"0 0 320 200\" xmlns=\"http://www.w3.org/2000/svg\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><rect x=\"25\" y=\"12\" width=\"150\" height=\"160\" rx=\"6\" stroke=\"currentColor\" fill=\"none\" stroke-dasharray=\"5 4\"/><polyline points=\"60,84 60,50 90,50\" stroke=\"currentColor\" fill=\"none\"/><polyline class=\"hl\" points=\"90,50 100,50 103.3,43 110,57 116.7,43 123.3,57 130,43 136.7,57 140,50 150,50\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"150,50 260,50 260,80\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"260,80 260,90 253,93.3 267,100 253,106.7 267,113.3 253,120 267,126.7 260,130 260,140\" stroke=\"currentColor\" fill=\"none\"/><polyline points=\"260,140 260,155 60,155 60,116\" stroke=\"currentColor\" fill=\"none\"/><g><circle cx=\"60\" cy=\"100\" r=\"16\" stroke=\"currentColor\" fill=\"none\"/><text x=\"60\" y=\"98\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">+</text><text x=\"60\" y=\"112\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">−</text></g><circle cx=\"175\" cy=\"50\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><circle cx=\"175\" cy=\"155\" r=\"3\" fill=\"currentColor\" stroke=\"none\"/><text x=\"82\" y=\"105\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">EMF 12 V</text><text x=\"120\" y=\"32\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">r = 0.1 Ω</text><text class=\"hl\" x=\"120\" y=\"74\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">2 V drop</text><text x=\"274\" y=\"115\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"start\">load</text><text x=\"218\" y=\"106\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">V_t = 10 V</text><g><line x1=\"195\" y1=\"50\" x2=\"226\" y2=\"50\" stroke=\"currentColor\" fill=\"none\"/><polygon points=\"235,50 226,45.5 226,54.5\" fill=\"currentColor\" stroke=\"currentColor\" stroke-width=\"1\"/></g><text x=\"215\" y=\"40\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">20 A</text><text x=\"100\" y=\"192\" fill=\"currentColor\" stroke=\"none\" font-size=\"13\" text-anchor=\"middle\">battery</text></svg>"
+      },
+      "difficulty": "medium",
+      "tags": [
+        "batteries",
+        "internal-resistance"
+      ]
+    },
+    {
+      "id": "electrical-engineering-050",
+      "question": "A transmission line delivers a fixed power to a load. If the transmission voltage is doubled (same line, same power factor), what happens to the I²R line losses?",
+      "options": [
+        "They halve",
+        "They double",
+        "They fall to one quarter",
+        "They stay the same"
+      ],
+      "answer": 2,
+      "explanation": "For the same power, doubling the voltage halves the current, and since loss = I²·R the losses fall to (1/2)² = 1/4. Halving is the tempting answer, but it overlooks that the loss depends on the square of the current.",
+      "optionNotes": [
+        "Tracks the halved current but forgets that loss goes as current squared.",
+        "Gets the direction wrong; higher voltage means less current for the same power.",
+        "Correct: the current halves and loss ∝ I², so losses fall to 1/4.",
+        "Would be true only if the current stayed the same, but it halves."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "For the same delivered power, line loss scales as 1/V²: doubling the voltage leaves a quarter of the loss.",
+        "unit": "%",
+        "items": [
+          {
+            "label": "V (original)",
+            "value": 100
+          },
+          {
+            "label": "2V",
+            "value": 25,
+            "highlight": true
+          },
+          {
+            "label": "3V",
+            "value": 11.1
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "power-systems",
+        "transmission"
+      ]
+    }
+  ]
+}

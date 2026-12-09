@@ -1,0 +1,2216 @@
+{
+  "slug": "kubernetes",
+  "title": "Kubernetes",
+  "description": "Covers Kubernetes architecture, workloads, networking, storage, configuration, resource management, autoscaling, scheduling, security and everyday troubleshooting.",
+  "questions": [
+    {
+      "id": "kubernetes-001",
+      "question": "Which Kubernetes component is the only one that reads from and writes to etcd directly?",
+      "options": [
+        "kube-scheduler",
+        "kube-controller-manager",
+        "kubelet",
+        "kube-apiserver"
+      ],
+      "answer": 3,
+      "explanation": "All cluster state flows through the kube-apiserver, which is the only component that talks to etcd. The scheduler, controller manager and kubelets all watch and update objects through the API server's REST interface. The controller manager is tempting because it drives most state changes, but it does so purely through API calls.",
+      "optionNotes": [
+        "The scheduler watches unscheduled Pods and writes bindings through the API server, never to etcd.",
+        "Controllers reconcile state by calling the API server, not by touching etcd.",
+        "The kubelet watches its node's Pods and reports status via the API server.",
+        "Every other component goes through the API server, which is etcd's sole client."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Every component reads and writes cluster state through the API server; only the API server talks to etcd.",
+        "nodes": [
+          {
+            "label": "kubectl / controllers",
+            "note": "scheduler, kubelets too"
+          },
+          {
+            "label": "kube-apiserver",
+            "note": "sole etcd client",
+            "highlight": true
+          },
+          "etcd"
+        ],
+        "edges": [
+          "REST + watch",
+          "read / write"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "architecture",
+        "api-server",
+        "etcd"
+      ]
+    },
+    {
+      "id": "kubernetes-002",
+      "question": "In what order does kube-apiserver process a request to create a Pod before persisting it?",
+      "options": [
+        "Authorization → authentication → validating admission → mutating admission",
+        "Authentication → authorization → mutating admission → validating admission",
+        "Authentication → mutating admission → authorization → validating admission",
+        "Authentication → authorization → validating admission → mutating admission"
+      ],
+      "answer": 1,
+      "explanation": "The API server first authenticates the caller, then authorizes the action (e.g. RBAC), then runs mutating admission (built-in plugins and webhooks that may change the object), validates the object schema, and finally runs validating admission before writing to etcd. Validating admission runs after mutation so it judges the final object; reversing them would let a mutating webhook introduce something validation never saw.",
+      "optionNotes": [
+        "Authorization needs an authenticated identity, so it cannot come first.",
+        "Identity, then permission, then mutation, and finally validation of the final object.",
+        "Admission only runs for requests that have already been authorized.",
+        "Validating last ensures no later mutation can slip past validation."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "A create request is authenticated, authorized, mutated, validated and only then persisted to etcd.",
+        "nodes": [
+          "Request",
+          "Authentication",
+          "Authorization",
+          {
+            "label": "Mutating admission",
+            "note": "may change object",
+            "highlight": true
+          },
+          {
+            "label": "Validating admission",
+            "note": "sees final object"
+          },
+          "etcd"
+        ],
+        "edges": [
+          "",
+          "",
+          "",
+          "schema check",
+          "persist"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "api-server",
+        "admission"
+      ]
+    },
+    {
+      "id": "kubernetes-003",
+      "question": "Which component runs on every node and makes sure the containers of the Pods assigned to that node are running and healthy?",
+      "options": [
+        "kube-proxy",
+        "kube-scheduler",
+        "cloud-controller-manager",
+        "kubelet"
+      ],
+      "answer": 3,
+      "explanation": "The kubelet watches the API server for Pods bound to its node, asks the container runtime (via CRI) to start their containers, runs probes and reports status back. kube-proxy is the tempting distractor because it also runs on every node, but its job is limited to Service traffic routing.",
+      "optionNotes": [
+        "kube-proxy also runs on every node, but it only programs Service networking rules.",
+        "The scheduler picks a node for each Pod; it never starts containers.",
+        "It runs in the control plane and integrates with the cloud provider's APIs.",
+        "The kubelet starts containers through the runtime, runs probes and reports Pod status."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "The kubelet turns Pod specs bound to its node into running containers via the container runtime.",
+        "nodes": [
+          "API server",
+          {
+            "label": "kubelet",
+            "note": "per node",
+            "highlight": true
+          },
+          {
+            "label": "container runtime",
+            "note": "containerd, CRI-O"
+          },
+          "containers"
+        ],
+        "edges": [
+          "Pods for this node",
+          "CRI calls",
+          "start / probe"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "kubelet",
+        "architecture"
+      ]
+    },
+    {
+      "id": "kubernetes-004",
+      "question": "A Pod managed by a ReplicaSet is deleted manually. Which component notices and creates a replacement Pod object?",
+      "options": [
+        "The kubelet on the node that ran the Pod",
+        "The kube-scheduler, which re-queues the deleted Pod",
+        "The ReplicaSet controller in kube-controller-manager",
+        "The API server's built-in admission controllers"
+      ],
+      "answer": 2,
+      "explanation": "The ReplicaSet controller, one of the control loops in kube-controller-manager, watches Pods matching its selector; when the count drops below spec.replicas it creates a new Pod object. The scheduler then assigns it a node and that node's kubelet starts it. The kubelet is tempting, but it only restarts containers within a Pod that still exists.",
+      "optionNotes": [
+        "The kubelet restarts containers inside existing Pods but does not recreate deleted Pods.",
+        "The scheduler only assigns nodes to Pods that already exist.",
+        "It sees fewer Pods than spec.replicas and creates a new one.",
+        "Admission only checks or mutates requests; it never creates Pods on its own."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "The ReplicaSet controller reconciles the observed Pod count back to spec.replicas, and the scheduler places the new Pod.",
+        "nodes": [
+          "Pod deleted",
+          "API server",
+          {
+            "label": "ReplicaSet controller",
+            "note": "observed 2 < desired 3",
+            "highlight": true
+          },
+          "new Pod object",
+          "scheduler"
+        ],
+        "edges": [
+          "watch event",
+          "notify",
+          "create",
+          "bind to node"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "controller-manager",
+        "replicasets"
+      ]
+    },
+    {
+      "id": "kubernetes-005",
+      "question": "What is kube-proxy's main job on each node?",
+      "options": [
+        "Assigning IP addresses to Pods from the node's Pod CIDR",
+        "Programming rules so Service virtual IPs reach backend Pods",
+        "Proxying kubectl requests from users to the API server",
+        "Terminating TLS for Ingress traffic entering the cluster"
+      ],
+      "answer": 1,
+      "explanation": "kube-proxy watches Services and EndpointSlices and programs node-level rules (iptables, IPVS or nftables) so traffic sent to a ClusterIP or NodePort is forwarded to a ready backend Pod. Assigning Pod IPs is tempting but belongs to the CNI plugin; some CNIs can also replace kube-proxy entirely.",
+      "optionNotes": [
+        "Pod IP assignment is the job of the CNI plugin.",
+        "It turns Services and EndpointSlices into iptables, IPVS or nftables rules.",
+        "kubectl talks to the API server directly; kube-proxy is not involved.",
+        "TLS for Ingress is handled by an Ingress or Gateway controller."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Traffic to a Service IP is redirected by node rules that kube-proxy programs from EndpointSlices.",
+        "nodes": [
+          "client Pod",
+          {
+            "label": "Service VIP",
+            "note": "10.96.0.20:80"
+          },
+          {
+            "label": "node rules",
+            "note": "programmed by kube-proxy",
+            "highlight": true
+          },
+          "backend Pod"
+        ],
+        "edges": [
+          "connect",
+          "DNAT",
+          "forward"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "kube-proxy",
+        "services"
+      ]
+    },
+    {
+      "id": "kubernetes-006",
+      "question": "Which of these resources is NOT namespaced?",
+      "options": [
+        "ConfigMap",
+        "Node",
+        "Service",
+        "ServiceAccount"
+      ],
+      "answer": 1,
+      "explanation": "Nodes are cluster-scoped, along with PersistentVolumes, StorageClasses, ClusterRoles and Namespaces themselves; `kubectl api-resources --namespaced=false` lists them all. ServiceAccount can seem cluster-wide because it is an identity, but every ServiceAccount lives in a specific namespace.",
+      "optionNotes": [
+        "ConfigMaps live in a namespace and can only be used by Pods in that namespace.",
+        "Nodes are cluster-scoped objects shared by every namespace.",
+        "Services are namespaced, which is why their DNS names include the namespace.",
+        "Each ServiceAccount belongs to exactly one namespace."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Some resources live inside a namespace; others, like Nodes, are cluster-scoped.",
+        "columns": [
+          "",
+          "Namespaced",
+          "Cluster-scoped"
+        ],
+        "rows": [
+          [
+            "Workloads",
+            "Pod, Deployment",
+            "—"
+          ],
+          [
+            "Infrastructure",
+            "Service, PVC",
+            "Node, PV"
+          ],
+          [
+            "Config / identity",
+            "ConfigMap, ServiceAccount",
+            "StorageClass, ClusterRole"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "easy",
+      "tags": [
+        "namespaces"
+      ]
+    },
+    {
+      "id": "kubernetes-007",
+      "question": "A container's liveness probe fails more times in a row than its failureThreshold. What does the kubelet do?",
+      "options": [
+        "Removes the Pod from Service endpoints but leaves it running",
+        "Deletes the Pod so its controller schedules a new one elsewhere",
+        "Marks the node NotReady and evicts all of its Pods",
+        "Kills the container and restarts it per the Pod's restartPolicy"
+      ],
+      "answer": 3,
+      "explanation": "When a liveness probe fails failureThreshold times, the kubelet kills the container and restarts it according to the Pod's restartPolicy (Always by default), on the same node and in the same Pod. Removing the Pod from Service endpoints without a restart is what a failing readiness probe does.",
+      "optionNotes": [
+        "That is the effect of a failing readiness probe, not a liveness probe.",
+        "The Pod object stays; only its container is restarted on the same node.",
+        "Probe failures affect a single container, not the node's status.",
+        "Liveness failure means the container is considered broken and is restarted in place."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Each probe type triggers a different action when it fails.",
+        "columns": [
+          "",
+          "Liveness",
+          "Readiness",
+          "Startup"
+        ],
+        "rows": [
+          [
+            "On failure",
+            "restart container",
+            "remove from endpoints",
+            "restart container"
+          ],
+          [
+            "Runs",
+            "whole lifetime",
+            "whole lifetime",
+            "until first success"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "probes"
+      ]
+    },
+    {
+      "id": "kubernetes-008",
+      "question": "A Pod's readiness probe starts failing while its liveness probe keeps passing. What happens?",
+      "options": [
+        "The container is restarted after failureThreshold failures",
+        "The Pod is evicted and rescheduled onto another node",
+        "The Deployment automatically rolls back to the previous revision",
+        "The Pod is removed from Service endpoints but its containers keep running"
+      ],
+      "answer": 3,
+      "explanation": "A failing readiness probe marks the Pod NotReady, so the EndpointSlice controller stops listing it and Services stop sending it traffic; the container keeps running and can recover. Restarting the container is the tempting answer, but only liveness (or startup) probe failures cause restarts.",
+      "optionNotes": [
+        "Restarts are triggered by liveness or startup probe failures, not readiness.",
+        "Probe failures never move a Pod to another node.",
+        "Kubernetes has no automatic rollback; a rollout just stops progressing.",
+        "Readiness only controls whether the Pod receives Service traffic."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "A failing readiness probe takes the Pod out of Service rotation without restarting it.",
+        "nodes": [
+          {
+            "label": "readiness fails",
+            "note": "liveness still OK"
+          },
+          "Pod Ready=False",
+          {
+            "label": "EndpointSlice",
+            "note": "Pod IP removed",
+            "highlight": true
+          },
+          "Service skips Pod"
+        ],
+        "edges": [
+          "kubelet",
+          "controller",
+          "kube-proxy"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "probes",
+        "services"
+      ]
+    },
+    {
+      "id": "kubernetes-009",
+      "question": "An application can take up to 3 minutes to start, and its liveness probe kills it before it finishes starting. What is the recommended fix?",
+      "options": [
+        "Set the Pod's restartPolicy to Never",
+        "Raise the container's CPU limit so startup finishes faster",
+        "Add a startupProbe covering the worst-case startup time",
+        "Increase terminationGracePeriodSeconds to 180"
+      ],
+      "answer": 2,
+      "explanation": "A startupProbe disables liveness and readiness probes until it succeeds, giving slow starters up to failureThreshold × periodSeconds to come up; afterwards the liveness probe runs with its normal, tight settings. Raising the CPU limit is tempting but does not make startup time predictable, so the probe can still kill the container.",
+      "optionNotes": [
+        "The container would still be killed, just not restarted.",
+        "A higher limit may help a little but does not guarantee startup beats the probe.",
+        "Liveness and readiness checks are held off until the startup probe succeeds.",
+        "That only controls how long shutdown may take after SIGTERM."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "A startupProbe with failureThreshold 20 and periodSeconds 10 gives the app 200 s to start before liveness checks begin.",
+        "lines": [
+          "startup budget = failureThreshold × periodSeconds",
+          "= 20 × 10 s",
+          "= 200 s ≥ 180 s worst-case start"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "probes"
+      ]
+    },
+    {
+      "id": "kubernetes-010",
+      "question": "kubectl get pods shows STATUS CrashLoopBackOff for a single-container Pod with restartPolicy: Always. What is the Pod's status.phase?",
+      "options": [
+        "CrashLoopBackOff",
+        "Failed",
+        "Pending",
+        "Running"
+      ],
+      "answer": 3,
+      "explanation": "The only Pod phases are Pending, Running, Succeeded, Failed and Unknown; CrashLoopBackOff is the waiting reason in the container's status that kubectl surfaces in its STATUS column. Because the Pod is bound and its container is in the process of restarting, the phase stays Running. Failed is tempting, but containers with restartPolicy: Always are restarted rather than leaving the Pod failed.",
+      "optionNotes": [
+        "CrashLoopBackOff is a container waiting reason, not a Pod phase.",
+        "A Pod with restartPolicy: Always keeps restarting containers, so it does not reach Failed this way.",
+        "Pending means not yet scheduled or containers not yet created, which is past here.",
+        "The Pod is bound and its container is being restarted, which counts as Running."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "kubectl's STATUS column shows the container's waiting reason; the Pod phase underneath is still Running.",
+        "layers": [
+          {
+            "label": "kubectl STATUS",
+            "note": "CrashLoopBackOff"
+          },
+          {
+            "label": "containerStatuses[0]",
+            "note": "state: waiting, reason: CrashLoopBackOff"
+          },
+          {
+            "label": "status.phase",
+            "note": "Running",
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "pods",
+        "lifecycle"
+      ]
+    },
+    {
+      "id": "kubernetes-011",
+      "question": "A Pod is in CrashLoopBackOff and `kubectl logs mypod` shows nothing useful because the container just restarted. Which command shows the output of the instance that crashed?",
+      "options": [
+        "kubectl logs mypod --previous",
+        "kubectl logs mypod --follow",
+        "kubectl logs mypod --since=1h",
+        "kubectl logs mypod --all-containers"
+      ],
+      "answer": 0,
+      "explanation": "The kubelet keeps the logs of the previous terminated container instance, and `kubectl logs --previous` (-p) retrieves them, which is usually where the crash reason is. `--follow` is tempting but just tails the fresh instance. Pair it with `kubectl describe pod` to see the Last State exit code.",
+      "optionNotes": [
+        "--previous returns logs from the last terminated instance of the container.",
+        "--follow streams the current instance, which has only just started.",
+        "--since filters the current instance's logs by time; it does not reach the old instance.",
+        "This covers every container in the Pod, but still only their current instances."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Plain kubectl logs reads the current container instance; --previous reads the one that crashed.",
+        "columns": [
+          "",
+          "kubectl logs",
+          "kubectl logs --previous"
+        ],
+        "rows": [
+          [
+            "Instance",
+            "current (restart N)",
+            "previous (restart N−1)"
+          ],
+          [
+            "Contains crash output",
+            "usually not",
+            "yes"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "troubleshooting",
+        "kubectl"
+      ]
+    },
+    {
+      "id": "kubernetes-012",
+      "question": "A Pod's status shows ImagePullBackOff, and its events include \"manifest for myapp:v2.1 not found\". What is the most likely cause?",
+      "options": [
+        "The container exits with an error right after starting",
+        "The tag myapp:v2.1 does not exist in the registry",
+        "No node has enough free memory to run the Pod",
+        "The Pod's liveness probe is failing repeatedly"
+      ],
+      "answer": 1,
+      "explanation": "ImagePullBackOff means the kubelet failed to pull the image and is backing off between retries; a \"manifest not found\" error points to a wrong image name or tag (other common causes are missing imagePullSecrets or an unreachable registry). A crashing container is the tempting answer, but that produces CrashLoopBackOff and requires the image to have been pulled already.",
+      "optionNotes": [
+        "A crashing container gives CrashLoopBackOff, and it needs a pulled image first.",
+        "\"Manifest not found\" means the registry has no image for that name and tag.",
+        "That keeps the Pod Pending with Insufficient memory, before any pull.",
+        "Probes only run after the image was pulled and the container started."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "The pull fails because the registry has no manifest for the tag, so the kubelet retries with growing delays.",
+        "nodes": [
+          "kubelet",
+          {
+            "label": "registry",
+            "note": "no myapp:v2.1",
+            "highlight": true
+          },
+          "ErrImagePull",
+          "ImagePullBackOff"
+        ],
+        "edges": [
+          "pull myapp:v2.1",
+          "manifest unknown",
+          "retry with backoff"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "troubleshooting",
+        "images"
+      ]
+    },
+    {
+      "id": "kubernetes-013",
+      "question": "A Pod stays Pending and its events show \"0/3 nodes are available: 3 Insufficient cpu.\" What is the most likely cause?",
+      "options": [
+        "Its containers are using more CPU than their limits allow",
+        "Its CPU requests exceed the unrequested allocatable CPU on every node",
+        "The kubelet on each node is throttling the Pod's CPU",
+        "The cluster's nodes are busy, with CPU usage near 100%"
+      ],
+      "answer": 1,
+      "explanation": "The scheduler fits Pods using resource requests: a node qualifies only if its allocatable CPU minus the requests of Pods already on it covers the new Pod's request. Real-time CPU usage does not matter, so busy-but-underrequested nodes still accept Pods and idle-but-fully-requested nodes do not. Fix it by lowering requests, freeing capacity, or adding nodes.",
+      "optionNotes": [
+        "A Pending Pod is not running, so it has no CPU usage yet.",
+        "The scheduler compares requests against what is still unrequested on each node.",
+        "Throttling applies to running containers, not to scheduling.",
+        "The scheduler looks at requests, not live utilization."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "On an example node, only 600m CPU is left unrequested, less than the Pod's 1000m request, so the node is filtered out.",
+        "unit": "m",
+        "items": [
+          {
+            "label": "Allocatable",
+            "value": 3800
+          },
+          {
+            "label": "Already requested",
+            "value": 3200
+          },
+          {
+            "label": "Unrequested",
+            "value": 600
+          },
+          {
+            "label": "Pod's request",
+            "value": 1000,
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "scheduling",
+        "troubleshooting"
+      ]
+    },
+    {
+      "id": "kubernetes-014",
+      "question": "kubectl get pods shows a Pod with STATUS Init:CrashLoopBackOff. What does this mean?",
+      "options": [
+        "The app container crashed and an init container is restarting it",
+        "The Pod is still initializing its volumes before pulling images",
+        "The node's kubelet is crash-looping while starting the Pod",
+        "An init container keeps failing, so the app containers have not started"
+      ],
+      "answer": 3,
+      "explanation": "Init containers run one after another, and each must exit successfully before the next starts; app containers start only after all of them succeed. Init:CrashLoopBackOff means one init container keeps failing and the kubelet is retrying it with backoff. Inspect it with `kubectl logs mypod -c <init-container-name>`.",
+      "optionNotes": [
+        "Init containers never restart app containers.",
+        "Slow volume setup shows ContainerCreating, not a crash loop.",
+        "The status describes the Pod's containers, not the kubelet process.",
+        "Init containers must each succeed before app containers start."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Init containers run in order; the failing second one blocks everything after it.",
+        "nodes": [
+          {
+            "label": "init-1",
+            "note": "succeeded"
+          },
+          {
+            "label": "init-2",
+            "note": "keeps failing",
+            "highlight": true
+          },
+          {
+            "label": "app containers",
+            "note": "not started"
+          }
+        ],
+        "edges": [
+          "then",
+          "blocked"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "init-containers",
+        "troubleshooting"
+      ]
+    },
+    {
+      "id": "kubernetes-015",
+      "question": "In current Kubernetes (native sidecar containers are GA since 1.33), how do you declare a sidecar that starts before the app container and keeps running alongside it?",
+      "options": [
+        "Put it in containers with sidecar: true",
+        "Put it in initContainers with restartPolicy: Always",
+        "Put it in ephemeralContainers with restartPolicy: Always",
+        "Put it in initContainers with type: Sidecar"
+      ],
+      "answer": 1,
+      "explanation": "Setting restartPolicy: Always on an init container makes it a native sidecar: it starts in init order, the kubelet moves on once it has started rather than waiting for it to exit, it is restarted if it dies, and it is stopped after the app containers. It also no longer blocks Job completion. Listing it under containers is tempting, but regular containers have no ordering guarantees.",
+      "optionNotes": [
+        "There is no sidecar field; ordinary containers have no start-order guarantee.",
+        "This makes it a native sidecar that starts first and runs for the Pod's lifetime.",
+        "Ephemeral containers are for debugging and are added to running Pods.",
+        "Init containers have no type field; restartPolicy marks them as sidecars."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "restartPolicy: Always on an init container turns it into a native sidecar.",
+        "language": "yaml",
+        "text": "spec:\n  initContainers:\n  - name: log-shipper\n    image: fluent/fluent-bit:3.0\n    restartPolicy: Always\n  containers:\n  - name: app\n    image: myapp:1.4",
+        "highlightLines": [
+          5
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "sidecars",
+        "init-containers"
+      ]
+    },
+    {
+      "id": "kubernetes-016",
+      "question": "A new Deployment rollout introduced a bug. Which command returns the Deployment web to its previous revision?",
+      "options": [
+        "kubectl rollout restart deployment/web",
+        "kubectl rollout pause deployment/web",
+        "kubectl rollout undo deployment/web",
+        "kubectl rollback deployment/web"
+      ],
+      "answer": 2,
+      "explanation": "`kubectl rollout undo` reverts the Deployment's Pod template to the previous revision (or a chosen one with --to-revision), which scales the old ReplicaSet back up. `kubectl rollout restart` is tempting but only triggers a fresh rollout of the current template.",
+      "optionNotes": [
+        "This recreates Pods with the same, buggy template.",
+        "Pausing stops further changes but keeps the current revision.",
+        "This restores the previous Pod template and scales its ReplicaSet back up.",
+        "kubectl has no rollback command; rollbacks use rollout undo."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Only rollout undo changes the Pod template back to an earlier revision.",
+        "columns": [
+          "",
+          "undo",
+          "restart",
+          "pause"
+        ],
+        "rows": [
+          [
+            "Pod template",
+            "previous revision",
+            "unchanged",
+            "unchanged"
+          ],
+          [
+            "Replaces Pods",
+            "yes",
+            "yes",
+            "no"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "deployments",
+        "rollouts"
+      ]
+    },
+    {
+      "id": "kubernetes-017",
+      "question": "A Deployment with replicas: 10 uses the default RollingUpdate settings (maxSurge 25%, maxUnavailable 25%). How many Pods, old and new combined, can it have at most during a rollout?",
+      "options": [
+        "12",
+        "15",
+        "13",
+        "10"
+      ],
+      "answer": 2,
+      "explanation": "Percentages for maxSurge round up while maxUnavailable rounds down, so with 10 replicas the Deployment may run up to 10 + 3 = 13 Pods (not counting Pods still terminating) and keep at least 10 − 2 = 8 available. 12 is the tempting answer if you round the surge down.",
+      "optionNotes": [
+        "This rounds the surge down; maxSurge percentages round up.",
+        "This would need a maxSurge of 50%.",
+        "maxSurge 25% of 10 is 2.5, rounded up to 3, allowing 13 Pods.",
+        "That would require maxSurge 0; the default allows extra Pods."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "maxSurge rounds up and maxUnavailable rounds down, so the rollout may reach 13 Pods.",
+        "lines": [
+          "maxSurge = ⌈25% × 10⌉ = ⌈2.5⌉ = 3",
+          "maxUnavailable = ⌊25% × 10⌋ = ⌊2.5⌋ = 2",
+          "max Pods = 10 + 3",
+          "= 13"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "deployments",
+        "rollouts"
+      ]
+    },
+    {
+      "id": "kubernetes-018",
+      "question": "A StatefulSet named web has serviceName: nginx (a headless Service) in namespace default. What is the stable DNS name of its first Pod, with cluster domain cluster.local?",
+      "options": [
+        "web-0.nginx.default.svc.cluster.local",
+        "nginx-0.web.default.svc.cluster.local",
+        "web-1.nginx.default.svc.cluster.local",
+        "web-0.default.pod.cluster.local"
+      ],
+      "answer": 0,
+      "explanation": "StatefulSet Pods are named <statefulset>-<ordinal>, starting at 0 by default, and the headless governing Service gives each one a DNS record <pod>.<service>.<namespace>.svc.<cluster-domain>. Swapping the StatefulSet and Service names is the most tempting mistake.",
+      "optionNotes": [
+        "Pod name web-0, then the governing Service, namespace and svc domain.",
+        "This swaps the StatefulSet and Service names.",
+        "Ordinals start at 0 by default, so web-1 is the second Pod.",
+        "The stable name goes through the headless Service, not a pod subdomain."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "A StatefulSet Pod's DNS name is built from its ordinal name, the headless Service, the namespace and the cluster domain.",
+        "layers": [
+          {
+            "label": "web-0",
+            "note": "StatefulSet name + ordinal",
+            "highlight": true
+          },
+          {
+            "label": "nginx",
+            "note": "headless Service"
+          },
+          {
+            "label": "default",
+            "note": "namespace"
+          },
+          {
+            "label": "svc.cluster.local",
+            "note": "cluster domain"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "statefulsets",
+        "dns"
+      ]
+    },
+    {
+      "id": "kubernetes-019",
+      "question": "You need exactly one log-collector Pod on every node, including nodes added later. Which workload resource fits best?",
+      "options": [
+        "Deployment with replicas set to the node count",
+        "StatefulSet with one replica per node",
+        "DaemonSet",
+        "Job with parallelism equal to the node count"
+      ],
+      "answer": 2,
+      "explanation": "A DaemonSet's controller ensures one Pod runs on each eligible node, adding Pods automatically when nodes join and cleaning them up when nodes leave. A Deployment sized to the node count is tempting, but it neither tracks node changes nor guarantees one Pod per node.",
+      "optionNotes": [
+        "The count will not follow node changes, and two Pods may share a node.",
+        "StatefulSets give stable identity and storage, not per-node placement.",
+        "It runs one Pod per eligible node and follows nodes as they join or leave.",
+        "Jobs run to completion; a log collector must run continuously."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "A DaemonSet's Pod count follows the nodes; a Deployment's is fixed.",
+        "columns": [
+          "",
+          "DaemonSet",
+          "Deployment"
+        ],
+        "rows": [
+          [
+            "Pod count",
+            "one per eligible node",
+            "spec.replicas"
+          ],
+          [
+            "Node joins",
+            "Pod added",
+            "nothing changes"
+          ],
+          [
+            "Two on one node",
+            "never",
+            "possible"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "daemonsets"
+      ]
+    },
+    {
+      "id": "kubernetes-020",
+      "question": "What object does a CronJob create each time its schedule fires?",
+      "options": [
+        "A Pod, created directly",
+        "A ReplicaSet",
+        "A Job",
+        "A Deployment"
+      ],
+      "answer": 2,
+      "explanation": "On each scheduled time the CronJob controller creates a Job from spec.jobTemplate, and the Job controller then creates Pods and tracks completions and retries. Creating Pods directly is tempting, but going through a Job is what provides retry (backoffLimit) and completion semantics.",
+      "optionNotes": [
+        "Pods are created by the Job, not by the CronJob itself.",
+        "ReplicaSets keep long-running Pods alive and are used by Deployments.",
+        "The CronJob controller creates a Job from its jobTemplate.",
+        "Deployments manage long-running apps, not scheduled tasks."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "A CronJob creates a Job on schedule, and the Job creates and tracks the Pods.",
+        "nodes": [
+          "CronJob",
+          {
+            "label": "Job",
+            "note": "retries, completions",
+            "highlight": true
+          },
+          "Pod(s)"
+        ],
+        "edges": [
+          "schedule fires",
+          "creates"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "cronjobs",
+        "jobs"
+      ]
+    },
+    {
+      "id": "kubernetes-021",
+      "question": "A Job has completions: 5 and parallelism: 2. How does it run?",
+      "options": [
+        "At most 2 Pods run at once until 5 have succeeded",
+        "5 Pods run at once and it succeeds when any 2 finish",
+        "2 Pods run, each repeating the task 5 times",
+        "Exactly 10 Pods are created: 5 rounds of 2"
+      ],
+      "answer": 0,
+      "explanation": "completions is the number of Pods that must finish successfully, and parallelism caps how many run at the same time, so the Job keeps up to 2 Pods running until 5 have succeeded. Failed Pods are replaced until backoffLimit (default 6) is reached. Swapping the two fields is the most common confusion.",
+      "optionNotes": [
+        "parallelism caps concurrency; completions is the success count needed.",
+        "This swaps the meaning of the two fields.",
+        "Each Pod is one completion attempt; Pods do not loop.",
+        "Only 5 successes are needed, so about 5 Pods are created absent failures."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "If each Pod takes about the same time, the Job runs 2, then 2, then 1 Pod until 5 have succeeded.",
+        "nodes": [
+          {
+            "label": "2 Pods",
+            "note": "2 done"
+          },
+          {
+            "label": "2 Pods",
+            "note": "4 done"
+          },
+          {
+            "label": "1 Pod",
+            "note": "5 done"
+          },
+          {
+            "label": "Job Complete",
+            "note": "completions: 5",
+            "highlight": true
+          }
+        ],
+        "edges": [
+          "next batch",
+          "next batch",
+          ""
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "jobs"
+      ]
+    },
+    {
+      "id": "kubernetes-022",
+      "question": "If you create a Service without setting spec.type, what type does it get?",
+      "options": [
+        "NodePort",
+        "ClusterIP",
+        "LoadBalancer",
+        "ExternalName"
+      ],
+      "answer": 1,
+      "explanation": "A Service with no type is a ClusterIP Service: it gets a stable virtual IP and DNS name that are reachable only from inside the cluster. NodePort is tempting because it builds on top of a ClusterIP, but you must ask for it explicitly.",
+      "optionNotes": [
+        "NodePort must be requested explicitly.",
+        "ClusterIP is the default: a virtual IP reachable only inside the cluster.",
+        "LoadBalancer must be requested and needs a provider to implement it.",
+        "ExternalName is only for DNS aliases to external names and must be explicit."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Each Service type builds on the one before it; ClusterIP is the default.",
+        "columns": [
+          "",
+          "ClusterIP",
+          "NodePort",
+          "LoadBalancer"
+        ],
+        "rows": [
+          [
+            "Default",
+            "yes",
+            "no",
+            "no"
+          ],
+          [
+            "Reachable via",
+            "cluster IP",
+            "+ node IP:port",
+            "+ external LB"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "services"
+      ]
+    },
+    {
+      "id": "kubernetes-023",
+      "question": "How does a Service decide which Pods should receive its traffic?",
+      "options": [
+        "It routes to Pods whose names start with the Service name",
+        "It selects Pods whose labels match its spec.selector",
+        "It routes to every Pod in the same namespace",
+        "It uses the Pods owned by the Deployment it references"
+      ],
+      "answer": 1,
+      "explanation": "The EndpointSlice controller continuously finds ready Pods whose labels match the Service's spec.selector and publishes their IPs; kube-proxy then routes to them. A Deployment's Pods are targeted only because their template labels happen to match the selector, not because the Service knows about the Deployment.",
+      "optionNotes": [
+        "Pod names play no part in Service routing.",
+        "Endpoints are built from ready Pods whose labels match the selector.",
+        "A Service only targets Pods that match its selector.",
+        "Services do not reference Deployments at all."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "The Service's selector matches the Pod's app: web label; other labels do not matter.",
+        "language": "yaml",
+        "text": "# Service\nspec:\n  selector:\n    app: web\n---\n# Pod (from a Deployment template)\nmetadata:\n  labels:\n    app: web\n    tier: frontend",
+        "highlightLines": [
+          4,
+          9
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "labels",
+        "services"
+      ]
+    },
+    {
+      "id": "kubernetes-024",
+      "question": "What is the effect of setting clusterIP: None on a Service?",
+      "options": [
+        "The Service is reachable only from Pods in its own namespace",
+        "kube-proxy load-balances it with IPVS instead of iptables",
+        "The Service is exposed on a high port on every node",
+        "DNS returns the ready Pods' IPs directly instead of one virtual IP"
+      ],
+      "answer": 3,
+      "explanation": "A headless Service (clusterIP: None) gets no virtual IP and kube-proxy does not program rules for it; instead, DNS returns A/AAAA records for each ready backend Pod, letting clients pick Pods themselves. This is how StatefulSets get per-Pod DNS names. The IPVS option is tempting, but no proxying happens for headless Services at all.",
+      "optionNotes": [
+        "Headless Services are resolvable from any namespace.",
+        "kube-proxy ignores headless Services entirely.",
+        "That describes a NodePort Service.",
+        "A headless Service has no VIP, so DNS lists the endpoint IPs."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Only a headless Service skips the virtual IP, so DNS hands out Pod IPs.",
+        "columns": [
+          "",
+          "ClusterIP",
+          "Headless"
+        ],
+        "rows": [
+          [
+            "Virtual IP",
+            "yes",
+            "no"
+          ],
+          [
+            "DNS returns",
+            "one Service IP",
+            "every ready Pod IP"
+          ],
+          [
+            "kube-proxy rules",
+            "yes",
+            "none"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "services",
+        "dns"
+      ]
+    },
+    {
+      "id": "kubernetes-025",
+      "question": "On a cloud provider, what does creating a Service of type LoadBalancer do by default?",
+      "options": [
+        "Deploys an Ingress controller that routes HTTP by host and path",
+        "Provisions an external load balancer and also allocates a ClusterIP and NodePorts",
+        "Provisions an external load balancer with no ClusterIP or NodePort",
+        "Spreads the Service's Pods across zones for availability"
+      ],
+      "answer": 1,
+      "explanation": "The cloud-controller-manager provisions an external load balancer, and by default the Service also gets a ClusterIP and NodePorts (allocateLoadBalancerNodePorts defaults to true), so the LB can send traffic to nodes that forward it to Pods. Confusing it with Ingress is tempting, but LoadBalancer works at Layer 4 and does no host or path routing.",
+      "optionNotes": [
+        "Ingress is a separate resource; LoadBalancer is a Layer 4 Service.",
+        "The LB forwards to node ports, which lead to the Service's Pods.",
+        "By default it still gets both; NodePorts can be disabled only explicitly.",
+        "Services route traffic; they never schedule or move Pods."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "A LoadBalancer Service layers an external load balancer on top of NodePorts and a ClusterIP.",
+        "nodes": [
+          "client",
+          {
+            "label": "cloud LB",
+            "note": "external IP"
+          },
+          {
+            "label": "NodePort",
+            "note": "on each node",
+            "highlight": true
+          },
+          "ClusterIP rules",
+          "Pod"
+        ],
+        "edges": [
+          "",
+          "forward",
+          "kube-proxy",
+          "DNAT"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "services",
+        "cloud"
+      ]
+    },
+    {
+      "id": "kubernetes-026",
+      "question": "A Pod in namespace frontend must call the Service api in namespace backend. Which DNS name resolves to it with default cluster DNS (domain cluster.local)?",
+      "options": [
+        "api.svc.cluster.local",
+        "backend.api.svc.cluster.local",
+        "api.backend.svc.cluster.local",
+        "api.frontend.svc.cluster.local"
+      ],
+      "answer": 2,
+      "explanation": "Cluster DNS publishes each Service as <service>.<namespace>.svc.<cluster-domain>, so api in backend is api.backend.svc.cluster.local (the short form api.backend also works through the Pod's search domains). The tempting shortcut of just \"api\" expands to api.frontend.svc.cluster.local, which is the wrong namespace.",
+      "optionNotes": [
+        "The namespace is missing, so this name does not exist.",
+        "The namespace and Service name are in the wrong order.",
+        "Service records follow <service>.<namespace>.svc.<cluster-domain>.",
+        "This looks for api in the caller's own namespace."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "A Pod's search domains expand short names within its own namespace first, so cross-namespace calls need the namespace.",
+        "language": "text",
+        "text": "# /etc/resolv.conf in a Pod in namespace frontend\nsearch frontend.svc.cluster.local svc.cluster.local cluster.local\nnameserver 10.96.0.10\noptions ndots:5\n\n# api          -> api.frontend.svc.cluster.local (wrong namespace)\n# api.backend  -> api.backend.svc.cluster.local",
+        "highlightLines": [
+          2,
+          7
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "dns",
+        "services"
+      ]
+    },
+    {
+      "id": "kubernetes-027",
+      "question": "You create an Ingress with valid host and path rules, but no traffic reaches your Service and the Ingress never gets an address. What is the most likely cause?",
+      "options": [
+        "The backend Service must be of type LoadBalancer",
+        "Ingress rules only take effect after restarting kube-proxy",
+        "The backend Service must be headless for Ingress routing",
+        "No Ingress controller is running to implement it"
+      ],
+      "answer": 3,
+      "explanation": "The Ingress resource is just a set of routing rules; an Ingress controller (a cloud load balancer controller or a proxy-based controller) must watch it, configure the data plane and publish the address in its status. Also check that ingressClassName matches an installed controller. Needing a LoadBalancer backend is tempting, but backends are usually ClusterIP Services.",
+      "optionNotes": [
+        "Ingress backends are normally plain ClusterIP Services.",
+        "kube-proxy does not read Ingress objects.",
+        "Controllers route to ordinary Services; headless is not required.",
+        "An Ingress is only configuration until a controller acts on it."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Without an Ingress controller nothing reads the Ingress, so no proxy is configured and no address is set.",
+        "nodes": [
+          "Ingress object",
+          {
+            "label": "Ingress controller",
+            "note": "missing",
+            "highlight": true
+          },
+          "proxy / LB",
+          "Service",
+          "Pods"
+        ],
+        "edges": [
+          "watch",
+          "configures",
+          "routes",
+          "endpoints"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "ingress"
+      ]
+    },
+    {
+      "id": "kubernetes-028",
+      "question": "In the Gateway API, which resource defines HTTP routing rules (hostnames, paths, backend Services) and attaches them to a Gateway?",
+      "options": [
+        "GatewayClass",
+        "HTTPRoute",
+        "Gateway",
+        "ReferenceGrant"
+      ],
+      "answer": 1,
+      "explanation": "The Gateway API splits roles: GatewayClass picks the implementation, a Gateway declares listeners such as ports, protocols and TLS, and HTTPRoute (owned by app teams) holds host and path rules and attaches to a Gateway via parentRefs. Gateway is tempting because it is the traffic entry point, but it carries no per-path routing.",
+      "optionNotes": [
+        "GatewayClass names the controller that implements Gateways, like a StorageClass.",
+        "HTTPRoute holds routing rules and attaches to a Gateway through parentRefs.",
+        "A Gateway defines listeners (ports, protocols, TLS), not the routing rules.",
+        "ReferenceGrant only permits cross-namespace references."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "Each Gateway API layer is owned by a different role; routing rules live in the HTTPRoute.",
+        "layers": [
+          {
+            "label": "GatewayClass",
+            "note": "which controller"
+          },
+          {
+            "label": "Gateway",
+            "note": "listeners, ports, TLS"
+          },
+          {
+            "label": "HTTPRoute",
+            "note": "hosts, paths → backends",
+            "highlight": true
+          },
+          {
+            "label": "Service",
+            "note": "backend Pods"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "gateway-api"
+      ]
+    },
+    {
+      "id": "kubernetes-029",
+      "question": "In a namespace you apply a NetworkPolicy with podSelector: {}, policyTypes: [Ingress] and no ingress rules. Assuming the CNI plugin enforces NetworkPolicy, what is the effect?",
+      "options": [
+        "All inbound traffic to every Pod in the namespace is denied; egress is unaffected",
+        "All inbound and outbound traffic for every Pod in the namespace is denied",
+        "Nothing changes, because a policy with no rules has no effect",
+        "Only traffic from other namespaces is denied"
+      ],
+      "answer": 0,
+      "explanation": "podSelector: {} selects every Pod in the namespace, and listing Ingress with no rules isolates them for ingress while allowing nothing, a classic default-deny. Egress stays open because Egress is not in policyTypes. Denying both directions is the tempting answer, but that requires policyTypes: [Ingress, Egress].",
+      "optionNotes": [
+        "Selected Pods allow only what some policy permits, and nothing is permitted.",
+        "Egress is only restricted when Egress is listed in policyTypes.",
+        "An empty rule list isolates the selected Pods and allows nothing.",
+        "No rule allows same-namespace traffic either."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "An empty podSelector selects every Pod, and Ingress with no rules allows nothing in.",
+        "language": "yaml",
+        "text": "apiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-ingress\nspec:\n  podSelector: {}\n  policyTypes:\n  - Ingress\n  # no ingress rules: nothing is allowed in",
+        "highlightLines": [
+          6,
+          7,
+          8
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "network-policy"
+      ]
+    },
+    {
+      "id": "kubernetes-030",
+      "question": "A Deployment loads a ConfigMap through envFrom. You edit the ConfigMap. What happens to the running Pods?",
+      "options": [
+        "Nothing until they restart; env vars are read only at container start",
+        "Their env vars update within about a minute via the kubelet",
+        "The Deployment automatically starts a new rollout",
+        "A ConfigMap controller restarts every Pod that uses it"
+      ],
+      "answer": 0,
+      "explanation": "Environment variables are injected when the container starts, so running Pods keep the old values until they are restarted, for example with `kubectl rollout restart`. The tempting answer describes volume-mounted ConfigMaps, which the kubelet eventually refreshes in place (except subPath mounts).",
+      "optionNotes": [
+        "Environment variables are fixed when the container is created.",
+        "Only volume-mounted ConfigMaps are refreshed by the kubelet.",
+        "Editing a ConfigMap does not change the Pod template.",
+        "No built-in controller restarts Pods on ConfigMap changes."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Env vars are fixed at container start; mounted ConfigMap files are refreshed by the kubelet.",
+        "columns": [
+          "",
+          "env / envFrom",
+          "volume mount"
+        ],
+        "rows": [
+          [
+            "Read when",
+            "container start",
+            "kubelet sync"
+          ],
+          [
+            "After an edit",
+            "old value until restart",
+            "updates eventually"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "medium",
+      "tags": [
+        "configmaps"
+      ]
+    },
+    {
+      "id": "kubernetes-031",
+      "question": "On a cluster whose API server has no encryption-at-rest configuration, how are Secret values stored in etcd?",
+      "options": [
+        "Encrypted with AES using a key generated at install",
+        "Unencrypted; base64 in manifests is only an encoding",
+        "Hashed, so the plaintext cannot be recovered",
+        "Kept only in kubelet memory, never written to etcd"
+      ],
+      "answer": 1,
+      "explanation": "Unless the API server is given an encryption configuration (for example a KMS v2 provider), Secret data is stored in etcd unencrypted, so anyone with etcd or backup access can read it. The base64 seen in manifests only lets Secrets hold arbitrary bytes. Hashing is tempting but impossible, because Pods need the original values.",
+      "optionNotes": [
+        "Encryption at rest must be configured explicitly.",
+        "Without an EncryptionConfiguration the bytes are written to etcd as is.",
+        "Pods must read the real values, so Secrets cannot be hashed.",
+        "Secrets are API objects and are stored in etcd like any other."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "Without encryption at rest, base64 is the only transformation between kubectl and etcd.",
+        "layers": [
+          {
+            "label": "kubectl get secret",
+            "note": "base64-encoded"
+          },
+          {
+            "label": "kube-apiserver",
+            "note": "no EncryptionConfiguration"
+          },
+          {
+            "label": "etcd",
+            "note": "plaintext bytes",
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "secrets",
+        "security"
+      ]
+    },
+    {
+      "id": "kubernetes-032",
+      "question": "What is a PersistentVolumeClaim?",
+      "options": [
+        "A request for storage of a given size and access mode that binds to a PV",
+        "A cluster-wide disk that an administrator pre-provisions",
+        "A policy naming which backend to provision storage from",
+        "A scratch volume whose data is deleted when the Pod ends"
+      ],
+      "answer": 0,
+      "explanation": "A PVC is a namespaced request for storage (size, access mode, optionally a StorageClass) that the control plane binds to a PersistentVolume, either pre-provisioned or created on demand by the StorageClass's provisioner. Pods reference the PVC, not the PV. The pre-provisioned disk is tempting, but that is the PV itself.",
+      "optionNotes": [
+        "Pods use PVCs, which bind to matching or dynamically created PVs.",
+        "That describes a PersistentVolume, the thing a claim binds to.",
+        "That describes a StorageClass.",
+        "That describes an emptyDir volume."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "A Pod mounts a PVC, which binds to a PV that the StorageClass provisioner can create on demand.",
+        "nodes": [
+          "Pod",
+          {
+            "label": "PVC",
+            "note": "size, access mode",
+            "highlight": true
+          },
+          "PV",
+          "disk"
+        ],
+        "edges": [
+          "mounts",
+          "binds",
+          "backed by"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "storage",
+        "pvc"
+      ]
+    },
+    {
+      "id": "kubernetes-033",
+      "question": "A StorageClass for zonal block disks uses volumeBindingMode: Immediate, and Pods sometimes stay Pending with a volume node affinity conflict. Which change fixes this?",
+      "options": [
+        "Set reclaimPolicy: Retain on the StorageClass",
+        "Set allowVolumeExpansion: true on the StorageClass",
+        "Switch the PVC access mode to ReadWriteMany",
+        "Set volumeBindingMode: WaitForFirstConsumer"
+      ],
+      "answer": 3,
+      "explanation": "With Immediate binding the disk is provisioned as soon as the PVC is created, in a zone chosen before the scheduler knows where the Pod can run, so the Pod may later fit only on nodes in other zones. WaitForFirstConsumer delays provisioning until a Pod using the PVC is scheduled, then creates the disk in that node's zone. Retain is tempting but only controls what happens after release.",
+      "optionNotes": [
+        "Reclaim policy only matters after the claim is deleted.",
+        "Expansion changes size, not the zone the disk is created in.",
+        "Zonal block disks do not support ReadWriteMany.",
+        "Provisioning waits until the Pod is scheduled, so the disk lands in the node's zone."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "WaitForFirstConsumer lets the scheduler pick the node first and creates the disk in that node's zone.",
+        "columns": [
+          "",
+          "Immediate",
+          "WaitForFirstConsumer"
+        ],
+        "rows": [
+          [
+            "Disk created",
+            "when PVC is created",
+            "after Pod is scheduled"
+          ],
+          [
+            "Zone chosen by",
+            "provisioner alone",
+            "scheduled node"
+          ],
+          [
+            "Affinity conflicts",
+            "possible",
+            "avoided"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "hard",
+      "tags": [
+        "storage",
+        "storageclass"
+      ]
+    },
+    {
+      "id": "kubernetes-034",
+      "question": "Two Pods scheduled to the same node both mount one PVC whose access mode is ReadWriteOnce. What happens?",
+      "options": [
+        "Both can mount it read-write, since RWO limits access to a single node",
+        "The second Pod stays Pending until the first one is deleted",
+        "The second Pod gets the volume mounted read-only automatically",
+        "Both Pods fail with a Multi-Attach error"
+      ],
+      "answer": 0,
+      "explanation": "ReadWriteOnce means the volume can be attached read-write to one node, and multiple Pods on that node may use it at the same time. Restricting a volume to a single Pod requires ReadWriteOncePod (GA in 1.29, CSI volumes only). The Multi-Attach error is tempting, but it arises when Pods on different nodes need the same RWO volume.",
+      "optionNotes": [
+        "RWO is enforced per node, not per Pod.",
+        "That behavior needs ReadWriteOncePod, not ReadWriteOnce.",
+        "Kubernetes never silently downgrades a mount to read-only.",
+        "Multi-Attach errors happen when Pods are on different nodes."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "ReadWriteOnce is scoped to a node; only ReadWriteOncePod restricts a volume to one Pod.",
+        "columns": [
+          "",
+          "ReadWriteOnce",
+          "ReadWriteOncePod",
+          "ReadWriteMany"
+        ],
+        "rows": [
+          [
+            "Limit",
+            "one node",
+            "one Pod",
+            "many nodes"
+          ],
+          [
+            "2nd Pod, same node",
+            "allowed",
+            "blocked",
+            "allowed"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "hard",
+      "tags": [
+        "storage",
+        "access-modes"
+      ]
+    },
+    {
+      "id": "kubernetes-035",
+      "question": "A container repeatedly tries to use more CPU than its CPU limit. What happens?",
+      "options": [
+        "It is killed with reason OOMKilled and restarted",
+        "It is evicted and rescheduled to a node with spare CPU",
+        "It is throttled by the CFS quota but keeps running",
+        "Its CPU request is raised automatically to match usage"
+      ],
+      "answer": 2,
+      "explanation": "CPU limits are enforced by the kernel's CFS bandwidth control: the container gets at most its quota per period and is throttled for the rest, which shows up as latency rather than restarts. OOMKilled is the tempting answer, but that is what happens when a container exceeds its memory limit, because memory cannot be reclaimed the same way.",
+      "optionNotes": [
+        "OOMKilled comes from exceeding the memory limit, not CPU.",
+        "Exceeding a CPU limit never triggers eviction.",
+        "CPU is compressible, so the limit caps usage instead of killing.",
+        "Requests change only if you or a VPA change them."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "When demand exceeds the 1-CPU limit, actual usage is clipped by throttling and the container keeps running.",
+        "xLabel": "time (s)",
+        "yLabel": "CPU (cores)",
+        "series": [
+          {
+            "label": "demand",
+            "points": [
+              [
+                0,
+                0.4
+              ],
+              [
+                1,
+                0.6
+              ],
+              [
+                2,
+                1.2
+              ],
+              [
+                3,
+                1.6
+              ],
+              [
+                4,
+                1.8
+              ],
+              [
+                5,
+                1.5
+              ],
+              [
+                6,
+                1.0
+              ],
+              [
+                7,
+                0.7
+              ],
+              [
+                8,
+                0.5
+              ]
+            ]
+          },
+          {
+            "label": "actual usage",
+            "points": [
+              [
+                0,
+                0.4
+              ],
+              [
+                1,
+                0.6
+              ],
+              [
+                2,
+                1.0
+              ],
+              [
+                3,
+                1.0
+              ],
+              [
+                4,
+                1.0
+              ],
+              [
+                5,
+                1.0
+              ],
+              [
+                6,
+                1.0
+              ],
+              [
+                7,
+                0.7
+              ],
+              [
+                8,
+                0.5
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 4,
+            "y": 1.0,
+            "label": "limit = 1 CPU"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "resources",
+        "limits"
+      ]
+    },
+    {
+      "id": "kubernetes-036",
+      "question": "In a namespace with no LimitRange, a Pod's only container sets limits of cpu: 1 and memory: 512Mi but no requests. What QoS class does the Pod get?",
+      "options": [
+        "Guaranteed",
+        "Burstable",
+        "BestEffort",
+        "No class; the Pod is rejected"
+      ],
+      "answer": 0,
+      "explanation": "When a container sets a limit but omits the request, the request defaults to the limit, so CPU and memory requests equal their limits and the Pod is Guaranteed. Burstable is tempting because no requests were written, but QoS is computed from the effective values after defaulting.",
+      "optionNotes": [
+        "Missing requests default to the limits, so requests equal limits.",
+        "Burstable needs requests lower than limits, which is not the case here.",
+        "BestEffort means no requests or limits at all.",
+        "Requests are optional, so without a quota or policy the Pod is admitted."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "Requests default to the limits, which makes requests equal limits and the Pod Guaranteed.",
+        "layers": [
+          {
+            "label": "Written",
+            "note": "limits: cpu 1, memory 512Mi"
+          },
+          {
+            "label": "Defaulted",
+            "note": "requests := limits",
+            "highlight": true
+          },
+          {
+            "label": "QoS",
+            "note": "requests = limits → Guaranteed"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "qos",
+        "resources"
+      ]
+    },
+    {
+      "id": "kubernetes-037",
+      "question": "An HPA targeting 60% average CPU utilization shows TARGETS <unknown>/60%, and metrics-server is running. Which is the most likely cause?",
+      "options": [
+        "The target Pods' containers don't define CPU requests",
+        "The target Pods' containers don't define CPU limits",
+        "minReplicas is set equal to maxReplicas",
+        "The Deployment uses the Recreate strategy"
+      ],
+      "answer": 0,
+      "explanation": "A Utilization target is computed as Pod CPU usage divided by the Pod's CPU requests, so if containers have no requests the HPA cannot compute it and reports <unknown> with a FailedGetResourceMetric event. Missing limits is the tempting distractor, but the HPA never looks at limits.",
+      "optionNotes": [
+        "Utilization is a percentage of requests, so it cannot be computed without them.",
+        "HPA utilization is based on requests; limits are irrelevant.",
+        "The HPA could still read metrics; it just could not scale.",
+        "The rollout strategy has no effect on metrics."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "CPU utilization is usage divided by request, so a missing request leaves the HPA with no value.",
+        "lines": [
+          "utilization = CPU usage ÷ CPU request",
+          "= 180m ÷ (no request)",
+          "= undefined → <unknown>"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "hpa",
+        "autoscaling"
+      ]
+    },
+    {
+      "id": "kubernetes-038",
+      "question": "Why is it discouraged to run VPA and HPA on the same Deployment when both act on CPU?",
+      "options": [
+        "Kubernetes rejects a Deployment targeted by both autoscalers",
+        "VPA changes CPU requests, which shifts the utilization HPA scales on",
+        "HPA can only scale Deployments whose Pods lack requests",
+        "VPA disables metrics-server while it is recommending"
+      ],
+      "answer": 1,
+      "explanation": "HPA utilization is usage divided by requests; when VPA raises requests, utilization drops and HPA scales in, which raises per-Pod usage and prompts VPA again, creating feedback loops. The usual fix is to drive HPA from other metrics or run VPA in recommendation-only mode (updateMode: Off). Nothing in Kubernetes blocks the combination, which is why the rejection option is wrong.",
+      "optionNotes": [
+        "Nothing in the API prevents it; it is just a bad combination.",
+        "The two controllers react to each other's changes and can fight.",
+        "HPA actually needs requests for utilization targets.",
+        "VPA reads metrics; it never disables metrics-server."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "VPA and HPA both act on CPU utilization, so each change provokes the other.",
+        "nodes": [
+          {
+            "label": "VPA raises request",
+            "highlight": true
+          },
+          "utilization % drops",
+          "HPA scales in",
+          "per-Pod usage rises",
+          "VPA raises again"
+        ],
+        "edges": [
+          "",
+          "",
+          "",
+          ""
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "vpa",
+        "hpa",
+        "autoscaling"
+      ]
+    },
+    {
+      "id": "kubernetes-039",
+      "question": "What primarily causes the Cluster Autoscaler to add a node?",
+      "options": [
+        "Pods are Pending because no node can fit their resource requests",
+        "Average node CPU utilization stays above a threshold",
+        "An HPA has reached its maxReplicas value",
+        "A node's memory usage approaches its allocatable limit"
+      ],
+      "answer": 0,
+      "explanation": "The Cluster Autoscaler watches for Pods that the scheduler marks unschedulable, simulates whether a node from some node group would fit them, and grows that group if so; it scales down when nodes are underused by requests and their Pods can move. High CPU utilization is tempting, but the autoscaler is driven by requests, not live usage.",
+      "optionNotes": [
+        "It scales up when a new node would let unschedulable Pods run.",
+        "Cluster Autoscaler looks at requests, not live utilization.",
+        "An HPA at max creates no new Pods, so nothing new needs a node.",
+        "Usage pressure leads to eviction, not to scale-up."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Unschedulable Pods, not CPU usage, make the Cluster Autoscaler grow a node group.",
+        "nodes": [
+          {
+            "label": "Pod Pending",
+            "note": "unschedulable",
+            "highlight": true
+          },
+          "simulate on node group",
+          "add node",
+          "Pod scheduled"
+        ],
+        "edges": [
+          "detects",
+          "fits",
+          "ready"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "cluster-autoscaler",
+        "autoscaling"
+      ]
+    },
+    {
+      "id": "kubernetes-040",
+      "question": "What is the difference between the NoSchedule and NoExecute taint effects?",
+      "options": [
+        "NoExecute also evicts running Pods that don't tolerate the taint",
+        "NoSchedule also evicts running Pods; NoExecute only blocks new Pods",
+        "NoExecute applies only to DaemonSet Pods; NoSchedule to all Pods",
+        "NoSchedule is a soft preference; NoExecute is a hard rule"
+      ],
+      "answer": 0,
+      "explanation": "Both effects stop new non-tolerating Pods from being scheduled, but NoExecute also evicts already running Pods that lack a matching toleration (after tolerationSeconds, if set). The soft-versus-hard distractor is tempting, but the soft variant is PreferNoSchedule.",
+      "optionNotes": [
+        "Both block new Pods; only NoExecute removes existing ones.",
+        "This reverses the two effects.",
+        "Both effects apply to every Pod that lacks a toleration.",
+        "The soft effect is PreferNoSchedule; NoSchedule is hard."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Only NoExecute affects Pods that are already running on the node.",
+        "columns": [
+          "",
+          "PreferNoSchedule",
+          "NoSchedule",
+          "NoExecute"
+        ],
+        "rows": [
+          [
+            "New Pods",
+            "avoided if possible",
+            "blocked",
+            "blocked"
+          ],
+          [
+            "Running Pods",
+            "stay",
+            "stay",
+            "evicted"
+          ]
+        ],
+        "highlight": 3
+      },
+      "difficulty": "medium",
+      "tags": [
+        "taints",
+        "scheduling"
+      ]
+    },
+    {
+      "id": "kubernetes-041",
+      "question": "You taint GPU nodes with gpu=true:NoSchedule and give GPU workloads a matching toleration. Some GPU Pods still land on non-GPU nodes. What is missing?",
+      "options": [
+        "A NoExecute taint instead of NoSchedule on GPU nodes",
+        "A PriorityClass that ranks GPU Pods higher",
+        "Node affinity or a nodeSelector that requires GPU nodes",
+        "A toleration using operator: Exists instead of Equal"
+      ],
+      "answer": 2,
+      "explanation": "Taints repel Pods that don't tolerate them, and a toleration merely allows a Pod onto a tainted node; it does not attract the Pod there. To keep GPU Pods on GPU nodes, also label those nodes and add required node affinity or a nodeSelector. Switching to NoExecute is tempting, but it still only keeps other Pods away.",
+      "optionNotes": [
+        "Any taint only repels Pods; it never attracts them.",
+        "Priority affects ordering and preemption, not node choice.",
+        "Tolerations permit GPU nodes; affinity is what requires them.",
+        "Either operator only allows the node; neither requires it."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "The toleration allows GPU nodes and the required node affinity (assuming the nodes are labelled gpu=true) forces them.",
+        "language": "yaml",
+        "text": "spec:\n  tolerations:\n  - key: gpu\n    operator: Equal\n    value: \"true\"\n    effect: NoSchedule\n  affinity:\n    nodeAffinity:\n      requiredDuringSchedulingIgnoredDuringExecution:\n        nodeSelectorTerms:\n        - matchExpressions:\n          - key: gpu\n            operator: In\n            values: [\"true\"]",
+        "highlightLines": [
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "taints",
+        "affinity"
+      ]
+    },
+    {
+      "id": "kubernetes-042",
+      "question": "A node loses network connectivity and is marked unreachable. By default, how long after that are its Deployment-managed Pods evicted so replacements can be created?",
+      "options": [
+        "Immediately, as soon as the node is marked unreachable",
+        "After 30 seconds, the default termination grace period",
+        "Only after an administrator deletes the Node object",
+        "About 5 minutes, when their default 300-second tolerations expire"
+      ],
+      "answer": 3,
+      "explanation": "The node lifecycle controller taints an unreachable node with node.kubernetes.io/unreachable:NoExecute, and the DefaultTolerationSeconds admission plugin gives every Pod that lacks one a toleration for it with tolerationSeconds: 300. After those 5 minutes the Pods are evicted and their controllers create replacements; you can set a shorter toleration per Pod. Confusing this with the 30-second termination grace period is the tempting mistake.",
+      "optionNotes": [
+        "The default tolerations delay eviction to ride out short outages.",
+        "Grace period governs shutdown time, not when eviction starts.",
+        "Taint-based eviction happens automatically without deleting the Node.",
+        "Every Pod gets an unreachable NoExecute toleration of 300 seconds by default."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "These tolerations are added to every Pod that does not set them, delaying eviction from a failed node by 300 seconds.",
+        "language": "yaml",
+        "text": "# added by the DefaultTolerationSeconds admission plugin\ntolerations:\n- key: node.kubernetes.io/not-ready\n  operator: Exists\n  effect: NoExecute\n  tolerationSeconds: 300\n- key: node.kubernetes.io/unreachable\n  operator: Exists\n  effect: NoExecute\n  tolerationSeconds: 300",
+        "highlightLines": [
+          7,
+          10
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "taints",
+        "eviction"
+      ]
+    },
+    {
+      "id": "kubernetes-043",
+      "question": "Pods use a topology spread constraint with maxSkew: 1, topologyKey: topology.kubernetes.io/zone and whenUnsatisfiable: DoNotSchedule. Matching Pods are spread A=3, B=2, C=2. Where can the next matching Pod go?",
+      "options": [
+        "Zone B or zone C, but not zone A",
+        "Any of the three zones, since the skew is currently 1",
+        "Only zone A, to keep the Pods co-located",
+        "Nowhere, because the constraint is already violated"
+      ],
+      "answer": 0,
+      "explanation": "The scheduler computes skew for each candidate zone as its matching Pod count plus one, minus the global minimum. Zone A gives 3 + 1 − 2 = 2, exceeding maxSkew, while B and C give 1, which is allowed. \"Any zone\" is tempting because the current skew is 1, but the rule applies to the spread after placement.",
+      "optionNotes": [
+        "Placing it in A would make A=4 against a minimum of 2, a skew of 2.",
+        "The constraint is checked against the skew after placement.",
+        "Spread constraints push Pods apart, not together.",
+        "A skew of 1 equals maxSkew, so the current spread is valid."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Only zones where the new Pod keeps the skew at most 1 are allowed.",
+        "lines": [
+          "skew = count in zone + 1 − global min",
+          "A: 3 + 1 − 2 = 2 > 1 ✗",
+          "B: 2 + 1 − 2 = 1 ✓",
+          "C: 2 + 1 − 2 = 1 ✓",
+          "→ allowed: B or C"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "scheduling",
+        "topology-spread"
+      ]
+    },
+    {
+      "id": "kubernetes-044",
+      "question": "A high-priority Pod is Pending because no node has room for it. What can the scheduler do?",
+      "options": [
+        "Lower the Pending Pod's requests until it fits on a node",
+        "Ask the kubelet to overcommit memory for the Pod",
+        "Evict lower-priority Pods from a node so the Pod can fit there",
+        "Live-migrate lower-priority Pods to other nodes"
+      ],
+      "answer": 2,
+      "explanation": "With PriorityClasses, the scheduler can preempt: it finds a node where evicting lower-priority Pods would make room, gracefully terminates those victims, records nominatedNodeName on the pending Pod and schedules it once space frees up. PodDisruptionBudgets are respected on a best-effort basis. Moving Pods is tempting but impossible, since evicted Pods are simply deleted and recreated by their controllers.",
+      "optionNotes": [
+        "The scheduler never modifies a Pod's resource requests.",
+        "Scheduling is based on requests; there is no overcommit mode.",
+        "This is preemption: victims are terminated to free their requests.",
+        "Kubernetes cannot live-migrate Pods; evicted Pods are recreated."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Preemption frees a node's requested capacity by evicting lower-priority Pods.",
+        "nodes": [
+          {
+            "label": "high-priority Pod",
+            "note": "Pending"
+          },
+          "scheduler picks node",
+          {
+            "label": "evict lower-priority",
+            "note": "graceful termination",
+            "highlight": true
+          },
+          "nominatedNodeName set",
+          "Pod scheduled"
+        ],
+        "edges": [
+          "",
+          "preempt",
+          "",
+          "room freed"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "scheduling",
+        "priority"
+      ]
+    },
+    {
+      "id": "kubernetes-045",
+      "question": "Which command checks whether the ServiceAccount builder in namespace ci may create Pods there?",
+      "options": [
+        "kubectl auth can-i create pods -n ci --as=builder",
+        "kubectl auth whoami -n ci --as=system:serviceaccount:ci:builder",
+        "kubectl describe serviceaccount builder -n ci",
+        "kubectl auth can-i create pods -n ci --as=system:serviceaccount:ci:builder"
+      ],
+      "answer": 3,
+      "explanation": "`kubectl auth can-i` asks the API server whether a subject may perform an action, and impersonating a ServiceAccount requires its full username, system:serviceaccount:<namespace>:<name>. The tempting `--as=builder` checks a regular user called builder, which usually has no bindings and so returns no.",
+      "optionNotes": [
+        "This impersonates a user named builder, not the ServiceAccount.",
+        "whoami reports identity attributes, not permissions.",
+        "This shows the ServiceAccount object, not its RBAC permissions.",
+        "ServiceAccount identities use the system:serviceaccount:<ns>:<name> username."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "Impersonate the ServiceAccount by its full username to test its RBAC permissions.",
+        "language": "bash",
+        "text": "kubectl auth can-i create pods \\\n  -n ci \\\n  --as=system:serviceaccount:ci:builder\n# prints yes or no",
+        "highlightLines": [
+          3
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "rbac",
+        "service-accounts"
+      ]
+    },
+    {
+      "id": "kubernetes-046",
+      "question": "A RoleBinding in namespace dev references the ClusterRole edit and binds it to user alice. What can alice do?",
+      "options": [
+        "Use the edit permissions in every namespace",
+        "Use the edit permissions only within the dev namespace",
+        "Nothing, because a RoleBinding can only reference a Role",
+        "Use edit in dev and on cluster-scoped resources"
+      ],
+      "answer": 1,
+      "explanation": "A RoleBinding may reference either a Role or a ClusterRole, but the permissions it grants are always limited to the RoleBinding's namespace; this lets admins reuse common ClusterRoles such as edit or view per namespace. Granting them across all namespaces requires a ClusterRoleBinding, which is the tempting but wrong reading.",
+      "optionNotes": [
+        "Cluster-wide grants require a ClusterRoleBinding.",
+        "A RoleBinding grants a ClusterRole's rules only in its own namespace.",
+        "RoleBindings may reference ClusterRoles to reuse common rules.",
+        "A RoleBinding can never grant access to cluster-scoped resources."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "The binding, not the role, decides where a ClusterRole's permissions apply.",
+        "columns": [
+          "",
+          "RoleBinding",
+          "ClusterRoleBinding"
+        ],
+        "rows": [
+          [
+            "Can reference ClusterRole",
+            "yes",
+            "yes"
+          ],
+          [
+            "Grants in",
+            "its own namespace",
+            "all namespaces"
+          ],
+          [
+            "Cluster-scoped resources",
+            "no",
+            "yes"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "hard",
+      "tags": [
+        "rbac"
+      ]
+    },
+    {
+      "id": "kubernetes-047",
+      "question": "PodSecurityPolicy was removed in Kubernetes 1.25. What is the built-in way to enforce the Pod Security Standards today?",
+      "options": [
+        "SecurityContextConstraints applied per ServiceAccount",
+        "NetworkPolicy objects with podSecurity rules",
+        "Pod Security Admission, configured with namespace labels",
+        "RBAC ClusterRoles granting the use verb on policies"
+      ],
+      "answer": 2,
+      "explanation": "Pod Security Admission is a built-in admission controller (stable since 1.25) that applies the Privileged, Baseline or Restricted profiles per namespace, using labels such as pod-security.kubernetes.io/enforce with enforce, audit and warn modes. RBAC with the use verb is tempting because that was how PSP worked, but that mechanism is gone.",
+      "optionNotes": [
+        "SCCs are an OpenShift feature, not part of upstream Kubernetes.",
+        "NetworkPolicy controls traffic and has no Pod security fields.",
+        "Labels like pod-security.kubernetes.io/enforce pick a profile per namespace.",
+        "The use verb was how PodSecurityPolicies were authorized."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "Namespace labels tell Pod Security Admission which profile to enforce and which to warn about.",
+        "language": "yaml",
+        "text": "apiVersion: v1\nkind: Namespace\nmetadata:\n  name: payments\n  labels:\n    pod-security.kubernetes.io/enforce: restricted\n    pod-security.kubernetes.io/warn: restricted",
+        "highlightLines": [
+          6
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "pod-security"
+      ]
+    },
+    {
+      "id": "kubernetes-048",
+      "question": "After an admin adds a ResourceQuota on requests.cpu and requests.memory, new Pods in that namespace are rejected for not specifying those requests. What fixes this without editing every manifest?",
+      "options": [
+        "Create a LimitRange that sets default requests for containers",
+        "Raise the quota's hard limits to larger values",
+        "Add a PriorityClass so Pods bypass the quota",
+        "Give the deployers the create verb on resourcequotas"
+      ],
+      "answer": 0,
+      "explanation": "When a ResourceQuota tracks compute requests or limits, every new Pod must specify them or it is rejected. A LimitRange with defaultRequest (and default) values is applied by the mutating LimitRanger admission plugin before the quota check, filling in the missing fields. Raising the quota is tempting, but a bigger number does not supply the missing requests.",
+      "optionNotes": [
+        "LimitRange injects default requests before the quota is checked.",
+        "The problem is missing fields, not insufficient quota.",
+        "Priority does not exempt Pods from quota checks.",
+        "RBAC on quota objects does not change admission of Pods."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "LimitRanger fills in default requests during mutating admission, so the quota check that follows passes.",
+        "nodes": [
+          {
+            "label": "Pod",
+            "note": "no requests"
+          },
+          {
+            "label": "LimitRanger",
+            "note": "adds default requests",
+            "highlight": true
+          },
+          {
+            "label": "ResourceQuota",
+            "note": "checks requests"
+          },
+          "admitted"
+        ],
+        "edges": [
+          "mutating",
+          "validating",
+          ""
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "quotas",
+        "limitrange"
+      ]
+    },
+    {
+      "id": "kubernetes-049",
+      "question": "You apply a CustomResourceDefinition for a Database kind and create a Database object successfully, but no database is ever deployed. Why?",
+      "options": [
+        "Custom objects need admin approval before controllers run",
+        "The CRD needs a status subresource before objects are processed",
+        "A CRD only adds the API type; a controller must act on it",
+        "Custom resources are processed only after an API server restart"
+      ],
+      "answer": 2,
+      "explanation": "A CRD teaches the API server to store and serve a new resource type, but it carries no behavior; an operator (a custom controller) must watch those objects and create the real workloads. The status subresource is tempting because operators report progress there, but it does nothing on its own.",
+      "optionNotes": [
+        "There is no approval step for custom objects.",
+        "The status subresource is optional and triggers no work.",
+        "Without an operator watching Database objects, nothing reconciles them.",
+        "CRDs are served dynamically, with no restart required."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "The API server stores the custom object, but only an operator turns it into real workloads.",
+        "nodes": [
+          "Database object",
+          "API server stores it",
+          {
+            "label": "operator",
+            "note": "missing",
+            "highlight": true
+          },
+          "StatefulSet, Service"
+        ],
+        "edges": [
+          "kubectl apply",
+          "watch",
+          "creates"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "crds",
+        "operators"
+      ]
+    },
+    {
+      "id": "kubernetes-050",
+      "question": "In Helm, what is a release?",
+      "options": [
+        "A versioned chart package published to a repository",
+        "The values.yaml file used to customize a chart",
+        "A rendered set of manifests kept only on your machine",
+        "A specific installed instance of a chart in a cluster"
+      ],
+      "answer": 3,
+      "explanation": "Running `helm install` renders a chart with values and installs it as a named release; the same chart can be installed many times as separate releases, each with its own revisions (stored by default as Secrets in the release's namespace). The packaged chart version is tempting because of the usual meaning of \"release\", but in Helm that is just a chart.",
+      "optionNotes": [
+        "That is a chart version, not a release.",
+        "Values configure a release but are not the release.",
+        "Releases live in the cluster, tracked by Helm there.",
+        "helm install creates a named release with its own revision history."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "A chart is the package; a release is one installation of it in a cluster.",
+        "columns": [
+          "",
+          "Chart",
+          "Release"
+        ],
+        "rows": [
+          [
+            "What",
+            "templated package",
+            "installed instance"
+          ],
+          [
+            "Lives in",
+            "repository",
+            "cluster namespace"
+          ],
+          [
+            "Has revisions",
+            "chart versions",
+            "upgrade history"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "easy",
+      "tags": [
+        "helm"
+      ]
+    }
+  ]
+}

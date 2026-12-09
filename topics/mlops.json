@@ -1,0 +1,3025 @@
+{
+  "slug": "mlops",
+  "title": "MLOps",
+  "description": "Covers the machine learning lifecycle in production, from experiment tracking, data versioning, and pipelines to deployment strategies, serving, monitoring, governance, and LLMOps.",
+  "questions": [
+    {
+      "id": "mlops-001",
+      "question": "Which statement best describes the core goal of MLOps?",
+      "options": [
+        "Replacing data scientists with automated architecture search tools",
+        "Shipping models to production reliably and keeping them healthy",
+        "Training every model on GPUs to shorten experimentation cycles",
+        "Storing all training data in one central relational database"
+      ],
+      "answer": 1,
+      "explanation": "MLOps applies DevOps-style automation, versioning, and monitoring to the whole ML lifecycle so models can be shipped and maintained repeatably. Hardware choices like GPUs may speed experiments, but they say nothing about deploying, monitoring, or maintaining models in production.",
+      "optionNotes": [
+        "Automated architecture search is one optional tool and does not replace the people who frame and validate models.",
+        "MLOps exists to make shipping, operating, and improving models in production repeatable and reliable.",
+        "GPU choice affects experiment speed but says nothing about deployment, monitoring, or maintenance.",
+        "Where data is stored is an implementation detail, not the purpose of MLOps."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "MLOps automates the whole loop from data to a monitored production model, with monitoring feeding the next round of training.",
+        "nodes": [
+          "data",
+          "train",
+          "validate",
+          "deploy",
+          {
+            "label": "monitor",
+            "note": "triggers retraining",
+            "highlight": true
+          }
+        ],
+        "edges": [
+          "prepare",
+          "evaluate",
+          "release",
+          "observe"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "ml-lifecycle"
+      ]
+    },
+    {
+      "id": "mlops-002",
+      "question": "In an experiment tracking tool such as MLflow Tracking, what is typically recorded for each run?",
+      "options": [
+        "Only the final model binary, with no surrounding metadata at all",
+        "Only the source-code diff relative to the main Git branch",
+        "Parameters, metrics, and artifacts like trained model files",
+        "Only GPU utilization and memory statistics from the job"
+      ],
+      "answer": 2,
+      "explanation": "Experiment trackers log a run's inputs (parameters), outputs (metrics), and artifacts (models, plots, data samples), often with tags and the code version. Storing only the model binary loses the context needed to compare runs or reproduce a result.",
+      "optionNotes": [
+        "A bare model binary loses the settings and scores needed to understand or reproduce it.",
+        "A code diff alone omits the parameters, metrics, and outputs of the run.",
+        "Parameters, metrics, and artifacts are the core things a run logs so runs can be compared and reproduced.",
+        "Resource statistics can be logged, but they are not the primary content of an experiment record."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "One tracked run records its parameters, its metrics, and its output files together.",
+        "language": "python",
+        "text": "import mlflow\n\nwith mlflow.start_run():\n    mlflow.log_param(\"learning_rate\", 0.01)\n    mlflow.log_metric(\"val_auc\", 0.91)\n    mlflow.log_artifact(\"model.pkl\")",
+        "highlightLines": [
+          4,
+          5,
+          6
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "experiment-tracking",
+        "mlflow"
+      ]
+    },
+    {
+      "id": "mlops-003",
+      "question": "What is the main purpose of a model registry?",
+      "options": [
+        "A cache of precomputed predictions used for low-latency serving",
+        "A versioned catalog of models with metadata and lifecycle stage",
+        "A database of raw training examples partitioned by ingestion date",
+        "A scheduler that launches training jobs on a fixed cron cadence"
+      ],
+      "answer": 1,
+      "explanation": "A model registry stores model versions along with metadata such as lineage, metrics, and status (for example staging or production), giving teams one place to promote, audit, and roll back models. A prediction cache is a serving optimization and does not manage model versions or approvals.",
+      "optionNotes": [
+        "Prediction caches speed up serving but do not version or govern models.",
+        "A registry versions models and tracks their metadata and lifecycle stage in one place.",
+        "Raw training data belongs in a data lake or warehouse, not a model registry.",
+        "Scheduling training is the job of an orchestrator, not a registry."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Each trained model is registered as a new version whose metadata and stage are tracked before it is promoted.",
+        "nodes": [
+          "training run",
+          {
+            "label": "model registry",
+            "note": "v1, v2, v3 + metadata",
+            "highlight": true
+          },
+          "staging",
+          "production"
+        ],
+        "edges": [
+          "register v3",
+          "promote",
+          "approve"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "model-registry",
+        "versioning"
+      ]
+    },
+    {
+      "id": "mlops-004",
+      "question": "How does DVC (Data Version Control) version large datasets alongside a Git repository?",
+      "options": [
+        "It commits the large dataset files directly into the Git object database",
+        "It converts datasets into SQL tables inside a managed data warehouse",
+        "Small hash metafiles go in Git; the data lives in a cache or remote",
+        "It replaces Git entirely with its own distributed version-control system"
+      ],
+      "answer": 2,
+      "explanation": "DVC tracks data with small metafiles containing content hashes; Git versions those pointers while the actual bytes live in a DVC cache and remote storage such as S3. Committing large files directly into Git is exactly the bloat DVC is designed to avoid, and DVC works on top of Git rather than replacing it.",
+      "optionNotes": [
+        "Putting large datasets straight into Git bloats the repository, which is the problem DVC avoids.",
+        "DVC versions files and directories; it does not load them into a warehouse.",
+        "DVC keeps small hash-bearing metafiles in Git while the actual data lives in a cache and remote storage.",
+        "DVC is designed to work alongside Git, not to replace it."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "Git versions only DVC's small pointer files, while the data itself is stored by content hash in a cache and remote.",
+        "layers": [
+          {
+            "label": "Git repo",
+            "note": "code + .dvc metafiles (hashes)",
+            "highlight": true
+          },
+          {
+            "label": "DVC cache",
+            "note": "local, content-addressed data"
+          },
+          {
+            "label": "DVC remote",
+            "note": "S3, GCS, Azure, SSH, ..."
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "data-versioning",
+        "dvc"
+      ]
+    },
+    {
+      "id": "mlops-005",
+      "question": "What does lakeFS add on top of an object store such as S3?",
+      "options": [
+        "Git-like branches, commits, and merges over object-store data",
+        "A new columnar file format that replaces Parquet for analytics",
+        "A GPU-accelerated SQL engine for computing features at scale",
+        "A model-serving layer that loads weights directly from buckets"
+      ],
+      "answer": 0,
+      "explanation": "lakeFS provides version control semantics (branching, committing, merging, reverting) for data lakes on object storage, so teams can isolate changes and reproduce past states. It works with existing formats like Parquet rather than replacing them.",
+      "optionNotes": [
+        "lakeFS adds branches, commits, and merges on top of data already stored in object storage.",
+        "lakeFS works with existing formats such as Parquet rather than defining a new one.",
+        "lakeFS is a versioning layer, not a query engine.",
+        "lakeFS does not serve models; it versions the data in the lake."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "With lakeFS a team branches the data, changes it in isolation, commits, and merges back to main atomically.",
+        "nodes": [
+          "main",
+          {
+            "label": "branch",
+            "note": "zero-copy"
+          },
+          "write + test",
+          "commit",
+          {
+            "label": "merge",
+            "note": "atomic",
+            "highlight": true
+          }
+        ],
+        "edges": [
+          "create",
+          "isolated",
+          "snapshot",
+          "into main"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "data-versioning",
+        "lakefs"
+      ]
+    },
+    {
+      "id": "mlops-006",
+      "question": "Which practice most directly improves the reproducibility of a training run?",
+      "options": [
+        "Upgrading to the latest version of every library before each run",
+        "Increasing the batch size to reduce gradient noise between runs",
+        "Sampling a fresh training dataset each time the job is launched",
+        "Pinning dependency versions and recording the random seeds used"
+      ],
+      "answer": 3,
+      "explanation": "Reproducibility requires controlling the code, environment, data, and randomness; pinned dependencies and recorded seeds address the environment and randomness directly. Larger batches may reduce variance somewhat but do not make a run repeatable, and floating library versions actively undermine reproducibility.",
+      "optionNotes": [
+        "Floating to the latest libraries changes the environment between runs and breaks reproducibility.",
+        "Batch size changes the training dynamics but does not make a run repeatable.",
+        "A fresh sample each time changes the data, which makes results less reproducible, not more.",
+        "Pinned versions fix the environment and recorded seeds fix the randomness, two key sources of run-to-run variation."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "Exact version pins plus a recorded seed let anyone recreate the same environment and the same random choices.",
+        "language": "bash",
+        "text": "$ cat requirements.txt\nnumpy==1.26.4\nscikit-learn==1.4.2\n\n$ python train.py --seed 42",
+        "highlightLines": [
+          2,
+          3,
+          5
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "reproducibility"
+      ]
+    },
+    {
+      "id": "mlops-007",
+      "question": "A team fixes all random seeds, yet repeated GPU training runs still give slightly different metrics. What is the most likely cause?",
+      "options": [
+        "Non-deterministic GPU kernels whose atomic adds vary in order",
+        "The framework silently resets the random seed after every epoch",
+        "GPUs follow a different floating-point standard than CPUs do",
+        "Checkpoints are compressed lossily each time they are saved"
+      ],
+      "answer": 0,
+      "explanation": "Certain GPU operations (often those using atomic additions) sum floating-point values in a non-fixed order, and since floating-point addition is not associative the results differ slightly between runs. Frameworks offer deterministic modes (such as PyTorch's torch.use_deterministic_algorithms) at some speed cost. GPUs implement IEEE 754 floating point just as CPUs do, so a different standard is not the issue.",
+      "optionNotes": [
+        "Some GPU kernels accumulate floating-point sums in a varying order, and that order changes the result slightly.",
+        "Frameworks do not silently reset the user's seed each epoch.",
+        "GPUs implement IEEE 754 floating point just as CPUs do.",
+        "Checkpoints store tensors exactly; saving does not lossily compress them."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "Floating-point addition is not associative, so atomic adds that finish in a different order can give a different sum.",
+        "lines": [
+          "float32: a = 1e8, b = 1, c = −1e8",
+          "(a + b) + c = 1e8 + (−1e8) = 0",
+          "(a + c) + b = 0 + 1 = 1",
+          "same numbers, different order → different sum"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "reproducibility",
+        "gpu"
+      ]
+    },
+    {
+      "id": "mlops-008",
+      "question": "Why do teams commonly package a model server as a container image?",
+      "options": [
+        "To shrink the model weights through automatic compression at build time",
+        "Bundling code, dependencies, and runtime so it runs the same anywhere",
+        "To guarantee that model accuracy cannot degrade once it is deployed",
+        "To remove the need for monitoring after the model goes to production"
+      ],
+      "answer": 1,
+      "explanation": "A container bundles the application, libraries, and system dependencies into an immutable image, eliminating many \"works on my machine\" differences between environments. It does nothing to protect against data or concept drift, so monitoring is still required.",
+      "optionNotes": [
+        "Containers do not compress model weights.",
+        "A container image packages code, libraries, and runtime so the same artifact runs identically in each environment.",
+        "Accuracy can still degrade from drift no matter how the model is packaged.",
+        "Packaging has no effect on the need to watch the model in production."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "A container image carries every layer above the host kernel, so the same image behaves the same on a laptop, in CI, and in production.",
+        "layers": [
+          {
+            "label": "Model server code"
+          },
+          {
+            "label": "Python deps",
+            "note": "pinned in the image",
+            "highlight": true
+          },
+          {
+            "label": "Runtime + system libs"
+          },
+          {
+            "label": "Base OS image"
+          },
+          {
+            "label": "Host kernel",
+            "note": "shared, not in the image"
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "reproducibility",
+        "containers"
+      ]
+    },
+    {
+      "id": "mlops-009",
+      "question": "What is a primary benefit of a feature store?",
+      "options": [
+        "Automatically choosing the best model architecture for a dataset",
+        "Eliminating the need for labeled examples during model training",
+        "Consistent feature definitions shared by training and serving",
+        "Compressing trained models so that they fit on edge devices"
+      ],
+      "answer": 2,
+      "explanation": "Feature stores centralize feature definitions and typically serve them from an offline store (for training) and an online store (for low-latency inference), which reduces training/serving skew and duplicated work. They do not perform model selection; that is the job of AutoML or experimentation tooling.",
+      "optionNotes": [
+        "Choosing architectures is AutoML's job, not a feature store's.",
+        "Feature stores manage inputs; supervised models still need labels.",
+        "Shared feature definitions feeding both training and serving are the central benefit of a feature store.",
+        "Model compression is a separate serving optimization."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "One feature definition is materialized to both an offline store for training and an online store for serving, keeping them consistent.",
+        "nodes": [
+          "raw data",
+          {
+            "label": "feature pipeline",
+            "note": "one definition",
+            "highlight": true
+          },
+          {
+            "label": "offline + online",
+            "note": "history / latest"
+          },
+          "training & serving"
+        ],
+        "edges": [
+          "ingest",
+          "materialize",
+          "read"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "feature-store"
+      ]
+    },
+    {
+      "id": "mlops-010",
+      "question": "Offline AUC is 0.91, but online performance is much worse immediately after launch. What is the most likely cause?",
+      "options": [
+        "Concept drift from slow, seasonal changes in the users' behavior",
+        "Underfitting, meaning the model needed more training epochs",
+        "Training/serving skew: online features differ from offline ones",
+        "The serving cluster uses a different GPU model than training"
+      ],
+      "answer": 2,
+      "explanation": "A large gap appearing right at launch points to a mismatch between how features were built for training and how they are computed in production (different code paths, sources, or freshness). Concept drift is tempting but develops over time, so it would not usually explain a sharp drop on day one.",
+      "optionNotes": [
+        "Concept drift builds up over time, so it rarely explains a drop on day one.",
+        "Underfitting would also show up as poor offline metrics, not a 0.91 AUC.",
+        "A sharp gap right at launch usually means production features are computed differently from the training features.",
+        "A different GPU model does not change predictions enough to cause a large quality drop."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "When the same feature comes from two different code paths, small differences give the model inputs unlike anything it saw in training.",
+        "columns": [
+          "",
+          "Training",
+          "Serving"
+        ],
+        "rows": [
+          [
+            "Code path",
+            "batch SQL job",
+            "service rewrite"
+          ],
+          [
+            "Missing values",
+            "filled with median",
+            "filled with 0"
+          ],
+          [
+            "Freshness",
+            "end-of-day snapshot",
+            "real time"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "training-serving-skew",
+        "monitoring"
+      ]
+    },
+    {
+      "id": "mlops-011",
+      "question": "What does a point-in-time correct join guarantee when building a training set?",
+      "options": [
+        "Each label is joined with the most recent feature value in the store",
+        "Tables are joined only when they share the same update schedule",
+        "Rows are shuffled before joining to remove any ordering bias",
+        "Each label gets only feature values known at that label's time"
+      ],
+      "answer": 3,
+      "explanation": "Point-in-time joins look up feature values as they existed at each event's timestamp, so the model never trains on information from the future. Using the latest feature values is the tempting shortcut, but it leaks future data and inflates offline metrics.",
+      "optionNotes": [
+        "Using the latest value leaks information from after the event into training.",
+        "Update schedules are irrelevant; correctness depends on timestamps.",
+        "Shuffling rows has nothing to do with which feature values are valid at a point in time.",
+        "An as-of join uses only feature values that existed at each label's timestamp, preventing future leakage."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "A point-in-time join picks the feature value as of the label's time; a latest-value join silently uses the future.",
+        "columns": [
+          "Join",
+          "Label at",
+          "Feature from",
+          "Leak?"
+        ],
+        "rows": [
+          [
+            "Point-in-time",
+            "Mar 1",
+            "on or before Mar 1",
+            "no"
+          ],
+          [
+            "Latest value",
+            "Mar 1",
+            "Jun 30",
+            "yes"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "data-leakage",
+        "feature-store"
+      ]
+    },
+    {
+      "id": "mlops-012",
+      "question": "A churn model uses \"support tickets filed in the 30 days after the prediction date\" as a feature and scores superbly offline. What is the problem?",
+      "options": [
+        "Class imbalance: churners are too rare for the metric to be reliable",
+        "Overfitting: the model has more parameters than the data supports",
+        "Covariate shift: ticket volumes differ substantially across regions",
+        "Target leakage: the feature uses data unknown at prediction time"
+      ],
+      "answer": 3,
+      "explanation": "The feature is computed from events after the prediction date, so it encodes information the model can never have when it actually makes predictions. Overfitting is the tempting answer for suspiciously good scores, but here the root cause is a feature that peeks into the future.",
+      "optionNotes": [
+        "Imbalance affects metrics but does not explain a feature that peeks into the future.",
+        "Overfitting is a tempting guess for great scores, but the root cause here is future information.",
+        "Regional differences describe distribution shift, not the timing problem with this feature.",
+        "Tickets filed after the prediction date cannot be known when the prediction is made, so the feature leaks the target."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "In production only data from before the prediction date exists; this feature is drawn from the window after it.",
+        "nodes": [
+          "past activity",
+          {
+            "label": "prediction date",
+            "note": "model decides here",
+            "highlight": true
+          },
+          {
+            "label": "next 30 days",
+            "note": "tickets, churn"
+          }
+        ],
+        "edges": [
+          "features allowed",
+          "unknown at prediction"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "data-leakage"
+      ]
+    },
+    {
+      "id": "mlops-013",
+      "question": "A demand-forecasting model scores well with shuffled k-fold cross-validation but performs poorly in production. What is the best fix to the evaluation?",
+      "options": [
+        "Increase the number of folds so each validation fold is smaller",
+        "Stratify the folds so each has the same target distribution",
+        "Use time-based splits that validate only on later periods",
+        "Shuffle the data twice before splitting to reduce the variance"
+      ],
+      "answer": 2,
+      "explanation": "Shuffled k-fold on time-ordered data lets the model train on the future and validate on the past, leaking temporal information and overstating accuracy. Forward-chaining or rolling-origin splits mimic production, where the model only ever sees past data; stratification does not address the temporal leak.",
+      "optionNotes": [
+        "More folds does not stop the model from training on future data.",
+        "Stratifying balances the target but keeps the temporal leak.",
+        "Forward-in-time splits mimic production, where the model only ever sees the past.",
+        "Extra shuffling makes the temporal leak worse, not better."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Rolling-origin splits always validate on months after the training window, unlike shuffled folds that mix past and future.",
+        "columns": [
+          "Split",
+          "Train on",
+          "Validate on"
+        ],
+        "rows": [
+          [
+            "Shuffled k-fold",
+            "random days, incl. future",
+            "random days"
+          ],
+          [
+            "Rolling 1",
+            "Jan–Mar",
+            "Apr"
+          ],
+          [
+            "Rolling 2",
+            "Jan–Apr",
+            "May"
+          ],
+          [
+            "Rolling 3",
+            "Jan–May",
+            "Jun"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "hard",
+      "tags": [
+        "data-leakage",
+        "testing"
+      ]
+    },
+    {
+      "id": "mlops-014",
+      "question": "How does continuous integration (CI) for ML systems typically differ from CI for traditional software?",
+      "options": [
+        "It also tests and validates data and models, not only code",
+        "It skips unit tests because models are judged only by metrics",
+        "It must run entirely on GPUs, so standard CI servers can't be used",
+        "It deploys every commit to production without any quality gates"
+      ],
+      "answer": 0,
+      "explanation": "In ML systems, behavior depends on data and trained models as well as code, so CI adds data validation, model quality checks, and pipeline component tests. Code unit tests remain important; metrics complement them rather than replace them.",
+      "optionNotes": [
+        "ML CI adds data validation and model checks because behavior depends on data and models, not just code.",
+        "Unit tests remain essential; metrics complement them rather than replace them.",
+        "Most ML CI checks run on ordinary CI runners, with GPUs used only where needed.",
+        "Deploying every commit without gates is not CI and is unsafe for ML or any software."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "An ML CI pipeline tests code as usual and then adds gates for the data and the trained model.",
+        "nodes": [
+          "commit",
+          "unit tests",
+          {
+            "label": "data validation",
+            "highlight": true
+          },
+          {
+            "label": "model eval gate",
+            "note": "vs. thresholds"
+          },
+          "package"
+        ],
+        "edges": [
+          "build",
+          "pass",
+          "pass",
+          "pass"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "ci-cd",
+        "testing"
+      ]
+    },
+    {
+      "id": "mlops-015",
+      "question": "In MLOps, what does continuous training (CT) refer to?",
+      "options": [
+        "Automatically retraining and validating production models when triggered",
+        "Running a single training job indefinitely without ever stopping it",
+        "Deploying each code commit straight to production with no review",
+        "Online learning with a learning rate that never decays over time"
+      ],
+      "answer": 0,
+      "explanation": "Continuous training is the automated retraining of models by a production pipeline, triggered by schedules, new data, or monitoring signals, followed by validation before deployment. Deploying each commit describes continuous deployment of code, which is a separate concern.",
+      "optionNotes": [
+        "Continuous training means a production pipeline automatically retrains and validates models when triggered.",
+        "A never-ending training job is not the same as automated, triggered retraining.",
+        "Pushing every commit to production describes continuous deployment of code.",
+        "Online learning with a fixed learning rate is a training technique, not CT."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "In continuous training a trigger starts the automated pipeline, which retrains, validates against production, and only then deploys.",
+        "nodes": [
+          {
+            "label": "trigger",
+            "note": "schedule, new data, drift"
+          },
+          {
+            "label": "retrain",
+            "note": "automated pipeline",
+            "highlight": true
+          },
+          {
+            "label": "validate",
+            "note": "vs. production model"
+          },
+          "deploy"
+        ],
+        "edges": [
+          "start",
+          "candidate",
+          "if better"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "continuous-training",
+        "ci-cd"
+      ]
+    },
+    {
+      "id": "mlops-016",
+      "question": "In Google's MLOps maturity model, what characterizes level 0?",
+      "options": [
+        "Automated pipelines that retrain models when new data arrives",
+        "CI/CD that automatically builds and tests pipeline components",
+        "Feature stores and model registries shared across all teams",
+        "Manual, script-driven steps and infrequent model releases"
+      ],
+      "answer": 3,
+      "explanation": "Level 0 is a manual process: data scientists hand over a trained model, deployment is manual, and releases are rare with little monitoring. Automated retraining on new data is the hallmark of level 1, not level 0.",
+      "optionNotes": [
+        "Automated retraining on new data is the defining feature of level 1.",
+        "Automated CI/CD for pipeline components is level 2.",
+        "Shared feature stores and registries are not what defines level 0.",
+        "Level 0 is a manual, notebook- and script-driven process with rare releases."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "In Google's model, level 0 is manual, level 1 automates retraining, and level 2 also automates the pipeline's CI/CD.",
+        "columns": [
+          "",
+          "Level 0",
+          "Level 1",
+          "Level 2"
+        ],
+        "rows": [
+          [
+            "Training",
+            "manual scripts",
+            "automated pipeline",
+            "automated pipeline"
+          ],
+          [
+            "Retraining (CT)",
+            "rare, manual",
+            "automated",
+            "automated"
+          ],
+          [
+            "Pipeline CI/CD",
+            "none",
+            "manual",
+            "automated"
+          ],
+          [
+            "Releases",
+            "few per year",
+            "frequent",
+            "frequent"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "medium",
+      "tags": [
+        "maturity"
+      ]
+    },
+    {
+      "id": "mlops-017",
+      "question": "In Google's MLOps maturity model, what distinguishes level 2 from level 1?",
+      "options": [
+        "The model is retrained automatically on fresh production data",
+        "CI/CD that builds, tests, and deploys the pipeline itself",
+        "The model is deployed as a prediction service instead of a file",
+        "Experiments are tracked systematically rather than in notebooks"
+      ],
+      "answer": 1,
+      "explanation": "Level 1 already automates the training pipeline to achieve continuous training; level 2 adds a CI/CD system that rapidly and reliably builds, tests, and deploys new pipeline implementations. Automated retraining is tempting, but it is already present at level 1.",
+      "optionNotes": [
+        "Automatic retraining already exists at level 1.",
+        "Level 2 adds CI/CD that builds, tests, and deploys new versions of the pipeline itself.",
+        "Serving through a prediction service is common at level 1 too.",
+        "Experiment tracking is useful at any level and does not separate level 1 from 2."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "At level 2, changes to pipeline code flow through CI/CD automatically, on top of the continuous training already present at level 1.",
+        "nodes": [
+          "pipeline code change",
+          {
+            "label": "CI/CD",
+            "note": "build, test, deploy pipeline",
+            "highlight": true
+          },
+          {
+            "label": "training pipeline",
+            "note": "CT, as in level 1"
+          },
+          "prediction service"
+        ],
+        "edges": [
+          "commit",
+          "deploys",
+          "serves model"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "maturity",
+        "ci-cd"
+      ]
+    },
+    {
+      "id": "mlops-018",
+      "question": "How does Apache Airflow represent a workflow?",
+      "options": [
+        "As a directed acyclic graph (DAG) of tasks",
+        "As a finite-state machine with cyclic retry loops",
+        "As a spreadsheet of manually triggered jobs",
+        "As a neural-network computation graph"
+      ],
+      "answer": 0,
+      "explanation": "Airflow workflows are defined in Python as DAGs, where tasks are nodes and dependencies are directed edges without cycles. Retries are configured per task, not modeled as cycles in the graph.",
+      "optionNotes": [
+        "Airflow defines each workflow as a DAG of tasks with directed, acyclic dependencies.",
+        "Retries are task settings; Airflow graphs cannot contain cycles.",
+        "Airflow runs tasks programmatically on schedules, not from a spreadsheet.",
+        "A neural-network graph describes model math, not workflow tasks."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "The >> operator draws the edges of the DAG: extract runs first, then validate, then train.",
+        "language": "python",
+        "text": "with DAG(\"train_model\", schedule=\"@daily\",\n         start_date=datetime(2026, 1, 1)) as dag:\n    extract = PythonOperator(task_id=\"extract\", python_callable=extract_fn)\n    validate = PythonOperator(task_id=\"validate\", python_callable=validate_fn)\n    train = PythonOperator(task_id=\"train\", python_callable=train_fn)\n\n    extract >> validate >> train",
+        "highlightLines": [
+          7
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "orchestration",
+        "airflow"
+      ]
+    },
+    {
+      "id": "mlops-019",
+      "question": "In Kubeflow Pipelines, how does each pipeline step (component) typically execute?",
+      "options": [
+        "As a Python thread inside one long-running notebook kernel",
+        "As a containerized process running in a pod on Kubernetes",
+        "As a stored procedure executed inside the feature store",
+        "As a serverless function running on the user's laptop"
+      ],
+      "answer": 1,
+      "explanation": "Kubeflow Pipelines components are packaged as containers and each step runs in its own pod on a Kubernetes cluster, which gives isolation, portability, and scalability. Running everything inside a notebook kernel is the manual pattern that pipeline orchestrators are meant to replace.",
+      "optionNotes": [
+        "Running steps as notebook threads is the manual pattern pipelines replace.",
+        "Each Kubeflow Pipelines component runs as a container in its own pod on Kubernetes.",
+        "Feature stores do not execute pipeline steps.",
+        "Kubeflow runs on a Kubernetes cluster, not as functions on a laptop."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Kubeflow Pipelines turns each step into a container that runs in its own Kubernetes pod and passes outputs as artifacts.",
+        "nodes": [
+          "pipeline definition",
+          {
+            "label": "Kubeflow Pipelines",
+            "note": "compiles + schedules"
+          },
+          {
+            "label": "step = container",
+            "note": "one pod per step",
+            "highlight": true
+          },
+          "artifact storage"
+        ],
+        "edges": [
+          "submit",
+          "launch pods",
+          "write outputs"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "orchestration",
+        "kubeflow"
+      ]
+    },
+    {
+      "id": "mlops-020",
+      "question": "An LLM feature sends the same long system prompt and few-shot examples with every request, and that shared prefix dominates both latency and token cost. Which change most directly helps?",
+      "options": [
+        "Raise the max output tokens so answers always finish in a single call",
+        "Increase the sampling temperature so tokens are generated faster",
+        "Send every request twice and keep whichever response arrives first",
+        "Trim the shared prefix and cache it where the provider allows"
+      ],
+      "answer": 3,
+      "explanation": "Input tokens are billed and processed on every call, so shortening the repeated prefix and caching it (many providers discount and speed up cached prefixes) cuts both cost and time to first token. Temperature changes randomness, not decoding speed, and duplicating requests roughly doubles cost.",
+      "optionNotes": [
+        "More output tokens raise cost and latency rather than lowering them.",
+        "Temperature changes randomness, not how fast tokens are generated.",
+        "Duplicating requests roughly doubles cost for at most a tail-latency gain.",
+        "The repeated prefix is billed and processed on every call, so trimming and caching it attacks the main cost and latency driver."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "In this illustrative request the shared prefix is most of the tokens, so trimming and caching it gives the largest savings.",
+        "unit": "tokens",
+        "items": [
+          {
+            "label": "system + examples",
+            "value": 3000,
+            "highlight": true
+          },
+          {
+            "label": "user question",
+            "value": 150
+          },
+          {
+            "label": "model answer",
+            "value": 250
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "llmops",
+        "cost",
+        "latency"
+      ]
+    },
+    {
+      "id": "mlops-021",
+      "question": "Which workload is the best fit for batch inference?",
+      "options": [
+        "Approving card payments that must be checked within milliseconds",
+        "Answering each chatbot message while the user waits for a reply",
+        "Updating autocomplete suggestions on every keystroke in a search box",
+        "Scoring millions of records nightly for use the next day"
+      ],
+      "answer": 3,
+      "explanation": "Batch inference runs on a schedule over large datasets and writes results for later use, which is efficient when latency is not critical. Payment fraud checks need a synchronous, low-latency online prediction for each transaction.",
+      "optionNotes": [
+        "Payment checks need a synchronous, millisecond online prediction.",
+        "Chat replies must be generated while the user waits, which is online inference.",
+        "Per-keystroke suggestions need very low-latency online inference.",
+        "Large scheduled scoring jobs without real-time needs are exactly what batch inference is for."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Batch inference trades freshness for efficiency; online inference answers each request immediately.",
+        "columns": [
+          "",
+          "Batch",
+          "Online"
+        ],
+        "rows": [
+          [
+            "Triggered by",
+            "schedule",
+            "each request"
+          ],
+          [
+            "Latency need",
+            "minutes to hours",
+            "milliseconds"
+          ],
+          [
+            "Output",
+            "table of scores",
+            "API response"
+          ],
+          [
+            "Example",
+            "nightly scoring",
+            "payment check"
+          ]
+        ],
+        "highlight": 1
+      },
+      "difficulty": "easy",
+      "tags": [
+        "inference",
+        "batch"
+      ]
+    },
+    {
+      "id": "mlops-022",
+      "question": "Which statement correctly distinguishes streaming inference from online (request/response) inference?",
+      "options": [
+        "Streaming always has lower end-to-end latency than online inference",
+        "Streaming reacts to events asynchronously; online answers a waiting caller",
+        "Online inference can't use real-time features, while streaming inference can",
+        "Streaming inference requires GPUs, while online runs only on CPUs"
+      ],
+      "answer": 1,
+      "explanation": "Streaming inference processes events from a log or queue (for example Kafka) as they arrive and emits results downstream, with no client blocked on the response; online inference serves synchronous requests through an API. Both can use fresh real-time features, and neither has an inherent latency advantage or hardware requirement.",
+      "optionNotes": [
+        "Neither pattern has an inherent latency advantage; it depends on the implementation.",
+        "The difference is the interaction model: streaming reacts to events asynchronously, online serves a caller who waits.",
+        "Online inference can use real-time features from an online store too.",
+        "Both patterns can run on CPUs or GPUs."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Online inference answers a waiting caller; streaming inference consumes events from a stream and publishes results downstream.",
+        "columns": [
+          "",
+          "Online",
+          "Streaming"
+        ],
+        "rows": [
+          [
+            "Input",
+            "API request",
+            "event from a stream"
+          ],
+          [
+            "Caller waits?",
+            "yes",
+            "no"
+          ],
+          [
+            "Output goes to",
+            "the caller",
+            "a downstream topic or store"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "hard",
+      "tags": [
+        "inference",
+        "streaming"
+      ]
+    },
+    {
+      "id": "mlops-023",
+      "question": "What is a shadow deployment of a new model?",
+      "options": [
+        "It serves a small share of users while the rest keep the old model",
+        "Two full environments exist and all traffic is switched over at once",
+        "It is evaluated only offline against a held-out historical test set",
+        "It gets a copy of live traffic, but its outputs aren't shown to users"
+      ],
+      "answer": 3,
+      "explanation": "In shadow mode the new model processes mirrored production requests and its outputs are logged for comparison, so it can be validated on real traffic with no user impact. Serving a small share of real users describes a canary release, where users do see the new model's predictions.",
+      "optionNotes": [
+        "Serving a small share of users is a canary release.",
+        "Switching all traffic between two environments is blue/green.",
+        "Shadow testing uses live traffic, unlike purely offline evaluation.",
+        "Shadow mode mirrors live traffic to the new model and logs its outputs without showing them to users."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "In shadow mode both models receive all requests, but only the production model's predictions reach users.",
+        "unit": "%",
+        "items": [
+          {
+            "label": "prod: receives",
+            "value": 100
+          },
+          {
+            "label": "prod: shown",
+            "value": 100
+          },
+          {
+            "label": "shadow: receives",
+            "value": 100
+          },
+          {
+            "label": "shadow: shown",
+            "value": 0,
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "deployment",
+        "shadow"
+      ]
+    },
+    {
+      "id": "mlops-024",
+      "question": "What defines a canary release of a model?",
+      "options": [
+        "Routing a small share of traffic to the new version, then increasing it",
+        "Mirroring all traffic to the new version without returning its output",
+        "Running both versions in separate regions for disaster recovery",
+        "Retraining the model on a small data sample before full training"
+      ],
+      "answer": 0,
+      "explanation": "A canary sends a small, gradually increasing fraction of real traffic to the new version while health and quality metrics are watched, limiting the blast radius of problems. Mirroring traffic without returning outputs is shadow deployment, not a canary.",
+      "optionNotes": [
+        "A canary sends a small, growing slice of real traffic to the new version while its health is watched.",
+        "Mirroring traffic without returning outputs is a shadow deployment.",
+        "Multi-region redundancy is a resilience setup, not a release strategy.",
+        "Training on a sample is unrelated to how traffic is shifted in a release."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Traffic to the canary steps up only after each stage looks healthy, while the old version handles the rest.",
+        "xLabel": "hours since rollout start",
+        "yLabel": "traffic share (%)",
+        "series": [
+          {
+            "label": "new version",
+            "points": [
+              [
+                0,
+                0
+              ],
+              [
+                1,
+                1
+              ],
+              [
+                2,
+                1
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                5
+              ],
+              [
+                5,
+                25
+              ],
+              [
+                6,
+                25
+              ],
+              [
+                7,
+                50
+              ],
+              [
+                8,
+                50
+              ],
+              [
+                9,
+                100
+              ],
+              [
+                10,
+                100
+              ]
+            ],
+            "highlight": true
+          },
+          {
+            "label": "old version",
+            "points": [
+              [
+                0,
+                100
+              ],
+              [
+                1,
+                99
+              ],
+              [
+                2,
+                99
+              ],
+              [
+                3,
+                95
+              ],
+              [
+                4,
+                95
+              ],
+              [
+                5,
+                75
+              ],
+              [
+                6,
+                75
+              ],
+              [
+                7,
+                50
+              ],
+              [
+                8,
+                50
+              ],
+              [
+                9,
+                0
+              ],
+              [
+                10,
+                0
+              ]
+            ]
+          }
+        ],
+        "markers": [
+          {
+            "x": 3,
+            "y": 5,
+            "label": "5% canary"
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "deployment",
+        "canary"
+      ]
+    },
+    {
+      "id": "mlops-025",
+      "question": "What is the main advantage of a blue/green deployment?",
+      "options": [
+        "Measuring with statistical confidence which model drives better KPIs",
+        "Testing the new model without any user ever seeing its predictions",
+        "Lowering infrastructure cost by keeping only a single environment",
+        "Near-instant rollback by switching traffic back to the old environment"
+      ],
+      "answer": 3,
+      "explanation": "Blue/green keeps two complete environments and cuts traffic over from one to the other, so rolling back is just switching back. It does not by itself produce a statistical comparison of business metrics; that is the purpose of an A/B test.",
+      "optionNotes": [
+        "Statistical comparison of business metrics is what an A/B test provides.",
+        "After a blue/green switch all users see the new model, unlike shadow mode.",
+        "Blue/green needs two full environments, which costs more, not less.",
+        "Keeping the old environment intact means rollback is just switching traffic back."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Blue/green keeps the previous environment ready, so rolling back is a single traffic switch.",
+        "columns": [
+          "",
+          "Before switch",
+          "After switch",
+          "Rollback"
+        ],
+        "rows": [
+          [
+            "Blue (v1)",
+            "100% traffic",
+            "idle, kept warm",
+            "100% traffic"
+          ],
+          [
+            "Green (v2)",
+            "idle, tested",
+            "100% traffic",
+            "idle"
+          ]
+        ],
+        "highlight": 3
+      },
+      "difficulty": "medium",
+      "tags": [
+        "deployment",
+        "rollback"
+      ]
+    },
+    {
+      "id": "mlops-026",
+      "question": "A team wants to know, with statistical confidence, whether a new recommendation model increases purchase conversion. Which approach fits best?",
+      "options": [
+        "A shadow deployment comparing its predictions with the current model's",
+        "A randomized A/B test with a predefined success metric",
+        "A blue/green deployment that switches all traffic over at one moment",
+        "An offline backtest scoring last month's logged user interactions"
+      ],
+      "answer": 1,
+      "explanation": "Measuring a causal effect on user behavior requires users to actually see the new model's outputs under randomized assignment, which is what an A/B test provides. Shadow deployment is tempting for safe validation, but because users never see its recommendations it cannot measure their effect on conversions.",
+      "optionNotes": [
+        "In shadow mode users never see the new recommendations, so their effect on purchases cannot be measured.",
+        "Randomized exposure with a predefined metric is what allows a causal, statistically sound comparison.",
+        "Switching all traffic at once leaves no concurrent control group.",
+        "Logged data reflects the old model's choices, so it cannot show how users react to new recommendations."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Only an A/B test both exposes users to the new model and randomizes who sees it, which is what measuring a causal effect requires.",
+        "columns": [
+          "Strategy",
+          "Users see it?",
+          "Randomized?",
+          "Measures effect?"
+        ],
+        "rows": [
+          [
+            "Shadow",
+            "no",
+            "no",
+            "no"
+          ],
+          [
+            "Blue/green",
+            "all at once",
+            "no",
+            "no"
+          ],
+          [
+            "Offline backtest",
+            "no",
+            "no",
+            "no"
+          ],
+          [
+            "A/B test",
+            "some users",
+            "yes",
+            "yes"
+          ]
+        ],
+        "highlight": 3
+      },
+      "difficulty": "medium",
+      "tags": [
+        "deployment",
+        "ab-testing"
+      ]
+    },
+    {
+      "id": "mlops-027",
+      "question": "In a champion/challenger setup, what is the \"champion\"?",
+      "options": [
+        "The newest model trained on the most recent available data",
+        "The model with the highest accuracy on the training dataset",
+        "The production model that challengers must outperform",
+        "The simplest baseline model used only for sanity checking"
+      ],
+      "answer": 2,
+      "explanation": "The champion is the incumbent production model; challengers are candidates evaluated against it (offline or on a slice of traffic) and promoted only if they win on agreed metrics. The newest model is usually a challenger, since recency alone does not prove it is better.",
+      "optionNotes": [
+        "The newest model is usually a challenger until it proves itself.",
+        "Training-set accuracy says nothing about which model is in production or better.",
+        "The champion is the incumbent production model that any challenger must beat to be promoted.",
+        "A sanity-check baseline is a separate reference, not the champion."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "A challenger replaces the champion only after beating it on the same evaluation and agreed metrics.",
+        "nodes": [
+          "challenger trained",
+          {
+            "label": "same evaluation",
+            "note": "agreed metrics"
+          },
+          {
+            "label": "beats champion?",
+            "highlight": true
+          },
+          "becomes champion"
+        ],
+        "edges": [
+          "evaluate",
+          "compare",
+          "yes: promote"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "deployment",
+        "champion-challenger"
+      ]
+    },
+    {
+      "id": "mlops-028",
+      "question": "What is the typical effect of enabling dynamic (server-side) batching on a GPU inference server?",
+      "options": [
+        "Higher throughput, at the cost of slightly higher latency per request",
+        "Lower latency per request, at the cost of lower overall throughput",
+        "Higher model accuracy because more examples are seen at once",
+        "Lower GPU memory use because requests are processed one by one"
+      ],
+      "answer": 0,
+      "explanation": "Dynamic batching briefly waits to group incoming requests so the GPU processes them in parallel, greatly improving utilization and throughput. The queuing delay adds some latency per request, which is why servers cap the maximum wait time. Batching at inference does not change the model's predictions or accuracy.",
+      "optionNotes": [
+        "Grouping requests keeps the GPU busy and multiplies throughput, while the short queueing wait adds some latency.",
+        "Batching adds a little queueing delay, so per-request latency does not fall.",
+        "Batching at inference does not change what the model predicts.",
+        "Batches hold several requests at once, so memory use goes up, not down."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Illustrative: as the maximum batch size grows from 1 to 32, throughput rises steeply while latency per request grows more slowly.",
+        "xLabel": "p95 latency (ms)",
+        "yLabel": "throughput (req/s)",
+        "series": [
+          {
+            "label": "dynamic batching",
+            "points": [
+              [
+                12,
+                80
+              ],
+              [
+                12.5,
+                115
+              ],
+              [
+                13,
+                150
+              ],
+              [
+                14,
+                215
+              ],
+              [
+                15,
+                280
+              ],
+              [
+                17,
+                380
+              ],
+              [
+                19,
+                480
+              ],
+              [
+                23,
+                590
+              ],
+              [
+                27,
+                700
+              ],
+              [
+                36,
+                780
+              ],
+              [
+                45,
+                850
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 12,
+            "y": 80,
+            "label": "batch 1"
+          },
+          {
+            "x": 27,
+            "y": 700,
+            "label": "batch 16"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "serving",
+        "gpu",
+        "latency"
+      ]
+    },
+    {
+      "id": "mlops-029",
+      "question": "What does post-training quantization of a model from FP32 to INT8 typically do?",
+      "options": [
+        "Raises accuracy by removing numerical noise from the model's weights",
+        "Requires retraining the whole model from scratch in every single case",
+        "Affects only training speed and has no impact on inference at all",
+        "Smaller model, often faster inference, possibly slight accuracy loss"
+      ],
+      "answer": 3,
+      "explanation": "INT8 values take a quarter of the space of FP32, and integer kernels are often faster on supporting hardware, at the risk of some accuracy degradation that calibration helps limit. Post-training quantization specifically avoids retraining; quantization-aware training is the optional approach when accuracy loss is too high.",
+      "optionNotes": [
+        "Lower precision adds rounding error; it does not remove noise to improve accuracy.",
+        "Post-training quantization specifically avoids retraining.",
+        "Quantization is mainly used to make inference cheaper and faster.",
+        "INT8 uses a quarter of FP32's bytes and integer kernels are often faster, at some risk to accuracy."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "Weights of a 100M-parameter model: INT8 stores 1 byte per weight versus 4 bytes for FP32.",
+        "unit": "MB",
+        "items": [
+          {
+            "label": "FP32",
+            "value": 400
+          },
+          {
+            "label": "FP16",
+            "value": 200
+          },
+          {
+            "label": "INT8",
+            "value": 100,
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "serving",
+        "quantization"
+      ]
+    },
+    {
+      "id": "mlops-030",
+      "question": "A GPU-backed model service autoscales on host CPU utilization, but latency spikes during traffic bursts while CPU stays low. Which scaling signal is usually better?",
+      "options": [
+        "Host memory usage of each serving replica",
+        "In-flight requests or queue depth per replica",
+        "Total number of nodes currently in the cluster",
+        "Size of the model's weight file on disk"
+      ],
+      "answer": 1,
+      "explanation": "When work runs on the GPU, host CPU can stay low even as requests pile up, so it lags real load. Concurrency or queue depth directly reflects pending work and latency pressure, which is why many model-serving autoscalers scale on it. Host memory mostly reflects the loaded model and stays roughly constant regardless of load.",
+      "optionNotes": [
+        "Host memory mostly reflects the loaded model and barely changes with load.",
+        "In-flight requests or queue depth track pending GPU work directly, so they react to bursts.",
+        "Cluster node count is an outcome of scaling, not a load signal.",
+        "Model file size is constant and says nothing about traffic."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "During a burst, requests pile up on the GPU-bound replicas while host CPU barely moves, so only the concurrency signal shows the load.",
+        "xLabel": "minutes",
+        "yLabel": "value",
+        "series": [
+          {
+            "label": "in-flight requests / replica",
+            "points": [
+              [
+                0,
+                4
+              ],
+              [
+                1,
+                4
+              ],
+              [
+                2,
+                5
+              ],
+              [
+                3,
+                5
+              ],
+              [
+                4,
+                6
+              ],
+              [
+                5,
+                12
+              ],
+              [
+                6,
+                22
+              ],
+              [
+                7,
+                34
+              ],
+              [
+                8,
+                38
+              ],
+              [
+                9,
+                36
+              ],
+              [
+                10,
+                30
+              ],
+              [
+                11,
+                18
+              ],
+              [
+                12,
+                8
+              ],
+              [
+                13,
+                5
+              ],
+              [
+                14,
+                4
+              ],
+              [
+                15,
+                4
+              ]
+            ],
+            "highlight": true
+          },
+          {
+            "label": "host CPU (%)",
+            "points": [
+              [
+                0,
+                18
+              ],
+              [
+                1,
+                18
+              ],
+              [
+                2,
+                19
+              ],
+              [
+                3,
+                18
+              ],
+              [
+                4,
+                19
+              ],
+              [
+                5,
+                20
+              ],
+              [
+                6,
+                21
+              ],
+              [
+                7,
+                22
+              ],
+              [
+                8,
+                22
+              ],
+              [
+                9,
+                22
+              ],
+              [
+                10,
+                21
+              ],
+              [
+                11,
+                20
+              ],
+              [
+                12,
+                19
+              ],
+              [
+                13,
+                18
+              ],
+              [
+                14,
+                18
+              ],
+              [
+                15,
+                18
+              ]
+            ]
+          }
+        ],
+        "markers": [
+          {
+            "x": 8,
+            "y": 38,
+            "label": "latency spike"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "serving",
+        "autoscaling",
+        "gpu"
+      ]
+    },
+    {
+      "id": "mlops-031",
+      "question": "What is data drift?",
+      "options": [
+        "A change in the relationship between the inputs and the target variable",
+        "A gradual increase in the model's inference latency over time",
+        "A change in the distribution of input features compared with training data",
+        "A mismatch between model versions in staging and in production"
+      ],
+      "answer": 2,
+      "explanation": "Data drift (covariate shift) means the distribution of inputs P(X) has changed relative to the training data. A change in the input-to-target relationship P(Y|X) is concept drift, which is the most commonly confused term.",
+      "optionNotes": [
+        "A changed input-to-target relationship is concept drift.",
+        "Slower responses are an operational issue, not a data distribution change.",
+        "Data drift is a shift in the input distribution compared with what the model was trained on.",
+        "Version mismatches are a deployment problem, not drift."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Data drift: the production distribution of a feature has moved away from the training distribution.",
+        "xLabel": "feature value",
+        "yLabel": "share of rows (%)",
+        "series": [
+          {
+            "label": "training",
+            "points": [
+              [
+                0,
+                0.01
+              ],
+              [
+                5,
+                0.04
+              ],
+              [
+                10,
+                0.22
+              ],
+              [
+                15,
+                0.88
+              ],
+              [
+                20,
+                2.7
+              ],
+              [
+                25,
+                6.48
+              ],
+              [
+                30,
+                12.1
+              ],
+              [
+                35,
+                17.6
+              ],
+              [
+                40,
+                19.95
+              ],
+              [
+                45,
+                17.6
+              ],
+              [
+                50,
+                12.1
+              ],
+              [
+                55,
+                6.48
+              ],
+              [
+                60,
+                2.7
+              ],
+              [
+                65,
+                0.88
+              ],
+              [
+                70,
+                0.22
+              ],
+              [
+                75,
+                0.04
+              ],
+              [
+                80,
+                0.01
+              ],
+              [
+                85,
+                0.0
+              ],
+              [
+                90,
+                0.0
+              ],
+              [
+                95,
+                0.0
+              ],
+              [
+                100,
+                0.0
+              ]
+            ]
+          },
+          {
+            "label": "production",
+            "points": [
+              [
+                0,
+                0.0
+              ],
+              [
+                5,
+                0.0
+              ],
+              [
+                10,
+                0.0
+              ],
+              [
+                15,
+                0.01
+              ],
+              [
+                20,
+                0.04
+              ],
+              [
+                25,
+                0.22
+              ],
+              [
+                30,
+                0.88
+              ],
+              [
+                35,
+                2.7
+              ],
+              [
+                40,
+                6.48
+              ],
+              [
+                45,
+                12.1
+              ],
+              [
+                50,
+                17.6
+              ],
+              [
+                55,
+                19.95
+              ],
+              [
+                60,
+                17.6
+              ],
+              [
+                65,
+                12.1
+              ],
+              [
+                70,
+                6.48
+              ],
+              [
+                75,
+                2.7
+              ],
+              [
+                80,
+                0.88
+              ],
+              [
+                85,
+                0.22
+              ],
+              [
+                90,
+                0.04
+              ],
+              [
+                95,
+                0.01
+              ],
+              [
+                100,
+                0.0
+              ]
+            ],
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "monitoring",
+        "data-drift"
+      ]
+    },
+    {
+      "id": "mlops-032",
+      "question": "A fraud model's input feature distributions look stable, yet its precision keeps falling as fraudsters change tactics. What is this?",
+      "options": [
+        "Data drift: the input feature distributions have shifted over time",
+        "Concept drift: the feature-label relationship has changed",
+        "Training/serving skew caused by a bug in the feature pipeline",
+        "Label leakage introduced into the most recent retraining run"
+      ],
+      "answer": 1,
+      "explanation": "When inputs look the same but what they imply about the label changes, the mapping P(Y|X) has shifted, which is concept drift. Data drift is ruled out here because the feature distributions are stable.",
+      "optionNotes": [
+        "Data drift is ruled out because the input distributions are stable.",
+        "Stable inputs with falling precision mean what the inputs imply about the label has changed, which is concept drift.",
+        "A pipeline bug would usually cause an abrupt change, not a decline tied to new tactics.",
+        "Leakage inflates offline scores; it does not explain a gradual decline in production."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Input drift (PSI) stays low while precision falls after fraudsters change tactics, the signature of concept drift.",
+        "xLabel": "weeks",
+        "yLabel": "score",
+        "series": [
+          {
+            "label": "precision",
+            "points": [
+              [
+                0,
+                0.9
+              ],
+              [
+                1,
+                0.9
+              ],
+              [
+                2,
+                0.89
+              ],
+              [
+                3,
+                0.9
+              ],
+              [
+                4,
+                0.88
+              ],
+              [
+                5,
+                0.84
+              ],
+              [
+                6,
+                0.79
+              ],
+              [
+                7,
+                0.74
+              ],
+              [
+                8,
+                0.7
+              ],
+              [
+                9,
+                0.67
+              ],
+              [
+                10,
+                0.65
+              ],
+              [
+                11,
+                0.63
+              ],
+              [
+                12,
+                0.62
+              ]
+            ],
+            "highlight": true
+          },
+          {
+            "label": "input PSI",
+            "points": [
+              [
+                0,
+                0.03
+              ],
+              [
+                1,
+                0.02
+              ],
+              [
+                2,
+                0.03
+              ],
+              [
+                3,
+                0.03
+              ],
+              [
+                4,
+                0.02
+              ],
+              [
+                5,
+                0.03
+              ],
+              [
+                6,
+                0.03
+              ],
+              [
+                7,
+                0.04
+              ],
+              [
+                8,
+                0.03
+              ],
+              [
+                9,
+                0.03
+              ],
+              [
+                10,
+                0.02
+              ],
+              [
+                11,
+                0.03
+              ],
+              [
+                12,
+                0.03
+              ]
+            ]
+          }
+        ],
+        "markers": [
+          {
+            "x": 4,
+            "y": 0.88,
+            "label": "new fraud tactic"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "monitoring",
+        "concept-drift"
+      ]
+    },
+    {
+      "id": "mlops-033",
+      "question": "What does the Population Stability Index (PSI) measure?",
+      "options": [
+        "How strongly a single feature correlates with the target label",
+        "How well the model's predicted probabilities match observed rates",
+        "What fraction of values are missing in each feature column",
+        "Shift in a variable's binned distribution versus a baseline"
+      ],
+      "answer": 3,
+      "explanation": "PSI bins a variable, then sums (actual% - expected%) * ln(actual% / expected%) across bins to quantify a distribution shift between a reference and a current sample. Calibration analysis also uses score bins, which makes it tempting, but it compares predictions with outcomes rather than two distributions.",
+      "optionNotes": [
+        "Feature-target correlation is a feature-importance question, not PSI.",
+        "Calibration compares predicted probabilities with observed outcomes, not two distributions.",
+        "Missing-value rates are a data-quality check, not PSI.",
+        "PSI compares the binned distribution of one variable in a baseline sample and a current sample."
+      ],
+      "figure": {
+        "type": "formula",
+        "caption": "PSI sums, over bins, the gap between current (A) and baseline (E) shares weighted by the log of their ratio.",
+        "lines": [
+          "PSI = Σ (A − E) · ln(A / E)",
+          "bin 1: (0.30 − 0.20) · ln(1.5) ≈ 0.041",
+          "bin 2: (0.50 − 0.50) · ln(1.0) = 0",
+          "bin 3: (0.20 − 0.30) · ln(0.667) ≈ 0.041",
+          "PSI ≈ 0.081 → little change"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "monitoring",
+        "psi"
+      ]
+    },
+    {
+      "id": "mlops-034",
+      "question": "Which rule of thumb is commonly cited for interpreting the Population Stability Index (PSI)?",
+      "options": [
+        "Below 0.5 means little change; above 0.9 signals a significant shift",
+        "Below 0.01 means little change; above 0.05 signals a significant shift",
+        "Below 0.1 means little change; above 0.25 signals a significant shift",
+        "Below 1.0 means little change; above 5.0 signals a significant shift"
+      ],
+      "answer": 2,
+      "explanation": "The widely used credit-risk convention treats PSI under 0.1 as stable, 0.1 to 0.25 as a moderate shift worth investigating, and above 0.25 as a major shift. The 0.01/0.05 option resembles p-value thresholds, but PSI is a divergence score, not a p-value, and these cutoffs are heuristics rather than statistical tests.",
+      "optionNotes": [
+        "These thresholds are far too loose; a PSI of 0.5 already indicates a large shift.",
+        "These look like p-value cutoffs, but PSI is a divergence score, not a p-value.",
+        "The conventional bands are under 0.1 stable, 0.1 to 0.25 moderate, and above 0.25 significant.",
+        "PSI values of 1 or more indicate an extreme shift, not little change."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "The common PSI bands come from credit scoring and are heuristics, not significance tests.",
+        "layers": [
+          {
+            "label": "PSI > 0.25",
+            "note": "significant shift: investigate",
+            "highlight": true
+          },
+          {
+            "label": "0.1 – 0.25",
+            "note": "moderate shift: watch"
+          },
+          {
+            "label": "PSI < 0.1",
+            "note": "little or no change"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "monitoring",
+        "psi"
+      ]
+    },
+    {
+      "id": "mlops-035",
+      "question": "A two-sample Kolmogorov-Smirnov test on a numeric feature, run over millions of rows, flags drift (p < 0.001) every day while model metrics stay healthy. What is the most likely explanation?",
+      "options": [
+        "The KS test is only valid for categorical features, so results are meaningless",
+        "The KS test always returns small p-values whenever the data is heavily skewed",
+        "With huge samples, tiny and practically irrelevant differences become significant",
+        "The significance threshold must be raised to 0.5 for any production data"
+      ],
+      "answer": 2,
+      "explanation": "Statistical power grows with sample size, so at millions of rows even negligible distribution differences produce tiny p-values. Teams therefore alert on effect size (such as the KS statistic D), subsample, or tune thresholds to business impact. The KS test is designed for continuous numeric data, not categorical features.",
+      "optionNotes": [
+        "The KS test is designed for continuous numeric data, not categorical features.",
+        "Skew alone does not make the test reject; it compares two samples' distributions.",
+        "Test power grows with sample size, so even negligible differences give tiny p-values at millions of rows.",
+        "A threshold of 0.5 would flag even more noise and is not a fix."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "With a fixed, negligible KS statistic of D = 0.01, the p-value collapses toward zero as the sample size grows.",
+        "xLabel": "rows per sample (thousands)",
+        "yLabel": "p-value",
+        "series": [
+          {
+            "label": "p-value at D = 0.01",
+            "points": [
+              [
+                1,
+                1.0
+              ],
+              [
+                5,
+                0.9639
+              ],
+              [
+                10,
+                0.6994
+              ],
+              [
+                15,
+                0.4413
+              ],
+              [
+                20,
+                0.27
+              ],
+              [
+                25,
+                0.1641
+              ],
+              [
+                30,
+                0.0996
+              ],
+              [
+                35,
+                0.0604
+              ],
+              [
+                40,
+                0.0366
+              ],
+              [
+                45,
+                0.0222
+              ],
+              [
+                50,
+                0.0135
+              ],
+              [
+                55,
+                0.0082
+              ],
+              [
+                60,
+                0.005
+              ],
+              [
+                65,
+                0.003
+              ],
+              [
+                70,
+                0.0018
+              ],
+              [
+                75,
+                0.0011
+              ],
+              [
+                80,
+                0.0007
+              ],
+              [
+                85,
+                0.0004
+              ],
+              [
+                90,
+                0.0002
+              ],
+              [
+                95,
+                0.0001
+              ],
+              [
+                100,
+                0.0001
+              ]
+            ],
+            "highlight": true
+          }
+        ],
+        "markers": [
+          {
+            "x": 80,
+            "y": 0.0007,
+            "label": "p < 0.001"
+          }
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "monitoring",
+        "ks-test"
+      ]
+    },
+    {
+      "id": "mlops-036",
+      "question": "A loan default model gets ground-truth labels only months after each prediction. What is the best way to monitor it in the meantime?",
+      "options": [
+        "Track input and prediction distributions as proxies until labels arrive",
+        "Pause all monitoring until enough ground-truth labels have been collected",
+        "Use the model's own predictions as labels to compute its live accuracy",
+        "Retrain the model every day so its performance cannot possibly degrade"
+      ],
+      "answer": 0,
+      "explanation": "With delayed labels, drift in inputs and in the prediction distribution provides early warning, and true performance metrics are computed later once labels mature. Using the model's own predictions as labels is circular and would always show near-perfect agreement.",
+      "optionNotes": [
+        "Input and prediction distributions are available immediately and serve as early-warning proxies until labels mature.",
+        "Pausing monitoring leaves months of blind spots.",
+        "Scoring the model against its own predictions is circular and always looks perfect.",
+        "Frequent retraining without labels cannot fix or even detect degradation."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Proxy monitoring of inputs and outputs covers the gap until delayed labels arrive and true performance can be measured.",
+        "nodes": [
+          "prediction made",
+          {
+            "label": "months 0–6",
+            "note": "monitor inputs + outputs",
+            "highlight": true
+          },
+          "labels arrive",
+          "true metrics"
+        ],
+        "edges": [
+          "proxy signals",
+          "default observed",
+          "backfill"
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "monitoring",
+        "delayed-labels"
+      ]
+    },
+    {
+      "id": "mlops-037",
+      "question": "What is prediction drift?",
+      "options": [
+        "A shift in the distribution of the model's outputs over time",
+        "The gap between predicted and actual values on a test set",
+        "A change in the latency of the model's prediction endpoint",
+        "A gradual change in model weights during online learning"
+      ],
+      "answer": 0,
+      "explanation": "Prediction drift tracks how the distribution of model outputs (such as scores or predicted classes) changes compared with a baseline, and it can be measured without labels. The gap between predictions and actual values is model error, which requires ground truth.",
+      "optionNotes": [
+        "Prediction drift is a change in the distribution of the model's outputs, measurable without labels.",
+        "The gap between predictions and actual values is model error, which needs labels.",
+        "Latency changes are an operational metric, not drift.",
+        "Weight updates during online learning are a training process, not prediction drift."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "The share of predictions flagged positive climbing week over week is prediction drift, visible before any labels arrive.",
+        "unit": "%",
+        "items": [
+          {
+            "label": "week 1",
+            "value": 8
+          },
+          {
+            "label": "week 2",
+            "value": 8
+          },
+          {
+            "label": "week 3",
+            "value": 9
+          },
+          {
+            "label": "week 4",
+            "value": 12
+          },
+          {
+            "label": "week 5",
+            "value": 15
+          },
+          {
+            "label": "week 6",
+            "value": 18,
+            "highlight": true
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "monitoring",
+        "prediction-drift"
+      ]
+    },
+    {
+      "id": "mlops-038",
+      "question": "For a model whose data shifts unpredictably, which retraining strategy best balances freshness and compute cost?",
+      "options": [
+        "Retrain every hour on a fixed schedule regardless of any signals",
+        "Retrain when drift or performance metrics cross set thresholds",
+        "Retrain only when the model's code repository receives a commit",
+        "Never retrain, and replace the whole architecture once a year"
+      ],
+      "answer": 1,
+      "explanation": "Trigger-based retraining spends compute when monitoring shows the model actually needs it, which suits shifts that do not follow a predictable cadence. A fixed hourly schedule keeps the model fresh but wastes compute when nothing has changed and may still miss timing that matters.",
+      "optionNotes": [
+        "A fixed hourly schedule wastes compute when nothing changes and ignores actual signals.",
+        "Threshold-based triggers spend compute when monitoring shows a need, which suits unpredictable shifts.",
+        "Code commits are unrelated to whether the data has shifted.",
+        "Never retraining lets the model decay for up to a year."
+      ],
+      "figure": {
+        "type": "plot",
+        "caption": "Retraining fires when the monitored drift metric crosses its threshold, after which drift resets to a low level.",
+        "xLabel": "days",
+        "yLabel": "PSI",
+        "series": [
+          {
+            "label": "feature PSI",
+            "points": [
+              [
+                0,
+                0.02
+              ],
+              [
+                1,
+                0.03
+              ],
+              [
+                2,
+                0.04
+              ],
+              [
+                3,
+                0.05
+              ],
+              [
+                4,
+                0.06
+              ],
+              [
+                5,
+                0.08
+              ],
+              [
+                6,
+                0.09
+              ],
+              [
+                7,
+                0.1
+              ],
+              [
+                8,
+                0.12
+              ],
+              [
+                9,
+                0.13
+              ],
+              [
+                10,
+                0.15
+              ],
+              [
+                11,
+                0.16
+              ],
+              [
+                12,
+                0.18
+              ],
+              [
+                13,
+                0.2
+              ],
+              [
+                14,
+                0.21
+              ],
+              [
+                15,
+                0.23
+              ],
+              [
+                16,
+                0.24
+              ],
+              [
+                17,
+                0.26
+              ],
+              [
+                18,
+                0.03
+              ],
+              [
+                19,
+                0.03
+              ],
+              [
+                20,
+                0.04
+              ],
+              [
+                21,
+                0.04
+              ],
+              [
+                22,
+                0.05
+              ],
+              [
+                23,
+                0.05
+              ],
+              [
+                24,
+                0.06
+              ],
+              [
+                25,
+                0.07
+              ],
+              [
+                26,
+                0.07
+              ],
+              [
+                27,
+                0.08
+              ],
+              [
+                28,
+                0.09
+              ],
+              [
+                29,
+                0.09
+              ],
+              [
+                30,
+                0.1
+              ]
+            ],
+            "highlight": true
+          },
+          {
+            "label": "threshold",
+            "points": [
+              [
+                0,
+                0.25
+              ],
+              [
+                5,
+                0.25
+              ],
+              [
+                10,
+                0.25
+              ],
+              [
+                15,
+                0.25
+              ],
+              [
+                20,
+                0.25
+              ],
+              [
+                25,
+                0.25
+              ],
+              [
+                30,
+                0.25
+              ]
+            ]
+          }
+        ],
+        "markers": [
+          {
+            "x": 17,
+            "y": 0.26,
+            "label": "retrain triggered"
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "retraining",
+        "monitoring"
+      ]
+    },
+    {
+      "id": "mlops-039",
+      "question": "What is a model card?",
+      "options": [
+        "A hardware specification listing the GPUs required to serve the model",
+        "A license file granting rights to redistribute the model's weights",
+        "Documentation of intended use, evaluation results, and limitations",
+        "A configuration file listing hyperparameters for future retraining"
+      ],
+      "answer": 2,
+      "explanation": "Model cards, proposed by Mitchell et al. in 2019, are short documents describing a model's intended uses, performance (including across groups), ethical considerations, and limitations. A license may accompany a model, but it addresses legal permissions rather than behavior and suitability.",
+      "optionNotes": [
+        "Hardware needs are deployment details, not what a model card is for.",
+        "A license covers legal rights, not model behavior or suitability.",
+        "Model cards document intended use, evaluation results, and known limitations.",
+        "Hyperparameter files support retraining but are not documentation of use and limits."
+      ],
+      "figure": {
+        "type": "stack",
+        "caption": "The sections proposed for model cards by Mitchell et al. (2019) describe what a model is for and where it falls short.",
+        "layers": [
+          {
+            "label": "Model details"
+          },
+          {
+            "label": "Intended use",
+            "highlight": true
+          },
+          {
+            "label": "Factors"
+          },
+          {
+            "label": "Metrics"
+          },
+          {
+            "label": "Evaluation + training data"
+          },
+          {
+            "label": "Quantitative analyses"
+          },
+          {
+            "label": "Ethical considerations"
+          },
+          {
+            "label": "Caveats + recommendations"
+          }
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "governance",
+        "model-cards"
+      ]
+    },
+    {
+      "id": "mlops-040",
+      "question": "A regulator asks which data, code, and settings produced a credit decision made eight months ago. Which capability answers this?",
+      "options": [
+        "Real-time drift dashboards showing today's feature distributions",
+        "Autoscaling logs recording how many replicas were running then",
+        "A/B test reports comparing the model against its predecessor",
+        "Lineage linking model versions to their data, code, and config"
+      ],
+      "answer": 3,
+      "explanation": "Lineage (provenance) tracking records which dataset versions, code commits, and parameters produced each model version, and which model version served each prediction, so past decisions can be traced. Drift dashboards describe the current data, not the inputs of a historical model.",
+      "optionNotes": [
+        "Drift dashboards show current distributions, not what an old model was trained on.",
+        "Replica counts say nothing about which data or code produced a decision.",
+        "A/B reports compare models but do not trace a decision's provenance.",
+        "Lineage connects each prediction and model version back to the data, code, and configuration that produced them."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Lineage lets an auditor walk back from a logged decision to the model version, the run, and the exact data and code behind it.",
+        "nodes": [
+          "decision #55102",
+          "model v7",
+          "training run 841",
+          {
+            "label": "data + code",
+            "note": "dataset v12, commit a1b2c3",
+            "highlight": true
+          }
+        ],
+        "edges": [
+          "served by",
+          "produced by",
+          "used"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "governance",
+        "lineage"
+      ]
+    },
+    {
+      "id": "mlops-041",
+      "question": "An upstream team renames a column and changes its type from integer to string. Which check would catch this before training starts?",
+      "options": [
+        "A concept drift monitor on the model's live predictions",
+        "A canary rollout of the newly trained model version",
+        "A schema validation step that checks column names and types",
+        "A load test of the model's serving endpoint"
+      ],
+      "answer": 2,
+      "explanation": "Schema validation at pipeline ingestion compares incoming data against expected column names, types, and constraints, failing fast before bad data reaches training. A concept drift monitor only observes the model after deployment, far too late to stop a broken training run.",
+      "optionNotes": [
+        "Concept drift monitoring watches live predictions, far too late to stop a broken training run.",
+        "A canary happens after training and deployment, not before training.",
+        "A schema check compares incoming columns and types with what is expected and fails fast before training.",
+        "Load tests measure serving capacity, not input schema."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "Comparing the incoming batch with the expected schema flags the renamed column and its new type before training runs.",
+        "language": "text",
+        "text": "expected:  customer_id  int64\n           tenure_days  int64\nincoming:  customer_id  int64\n           tenure       string\nFAIL missing column: tenure_days\nFAIL unexpected column: tenure (string)",
+        "highlightLines": [
+          5,
+          6
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "data-validation"
+      ]
+    },
+    {
+      "id": "mlops-042",
+      "question": "In Great Expectations-style data validation, what are \"expectations\"?",
+      "options": [
+        "Forecasts of future data volumes used for storage capacity planning",
+        "Declarative assertions about data, such as value ranges or null rates",
+        "Target metric thresholds a model must reach before it is deployed",
+        "Latency objectives that the prediction endpoint is required to meet"
+      ],
+      "answer": 1,
+      "explanation": "Expectations are verifiable, declarative statements about data, such as a column never being null or values falling within a range, that are checked against each batch. Model metric thresholds are a model-validation gate, which is related but checks models rather than data.",
+      "optionNotes": [
+        "Volume forecasting is capacity planning, not data validation.",
+        "Expectations are declarative, testable assertions about data such as ranges, types, and null rates.",
+        "Model metric thresholds gate models, while expectations check data.",
+        "Latency objectives are service-level targets, not data assertions."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "Expectations state what valid data looks like, and every new batch is checked against them.",
+        "language": "yaml",
+        "text": "expectations:\n  - expect_column_values_to_not_be_null:\n      column: user_id\n  - expect_column_values_to_be_between:\n      column: age\n      min_value: 0\n      max_value: 120",
+        "highlightLines": [
+          2,
+          4
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "data-validation"
+      ]
+    },
+    {
+      "id": "mlops-043",
+      "question": "Which of these is an invariance test of a model's behavior?",
+      "options": [
+        "Checking predictions stay the same when an irrelevant input like a name changes",
+        "Checking that the training script runs end to end without raising exceptions",
+        "Checking that the serialized model file loads within a fixed time budget",
+        "Checking that the training loss decreases during the first few epochs"
+      ],
+      "answer": 0,
+      "explanation": "Invariance tests perturb inputs in ways that should not affect the output, such as swapping a person's name in a sentiment example, and assert the prediction does not change. A decreasing loss is a useful training sanity check, but it verifies the training process, not the model's behavior on inputs.",
+      "optionNotes": [
+        "Changing an irrelevant input and asserting the prediction stays the same is the definition of an invariance test.",
+        "A script running without errors is a smoke test of code, not of model behavior.",
+        "Load time is a performance check, not a behavioral one.",
+        "Falling loss checks the training process, not how the model responds to inputs."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "An invariance test swaps a detail that should not matter and asserts the prediction does not change.",
+        "language": "python",
+        "text": "def test_name_invariance(model):\n    a = model.predict(\"Maria loved the service\")\n    b = model.predict(\"Ahmed loved the service\")\n    assert a == b  # a name must not change sentiment",
+        "highlightLines": [
+          4
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "testing"
+      ]
+    },
+    {
+      "id": "mlops-044",
+      "question": "Before promoting a candidate model, why should a pipeline compare it with the production model on data slices, not just overall metrics?",
+      "options": [
+        "Slicing increases the total size of the evaluation dataset",
+        "Slice metrics are always more stable than the global metric",
+        "Aggregate metrics can hide regressions on important subgroups",
+        "Slicing removes the need for any held-out test set at all"
+      ],
+      "answer": 2,
+      "explanation": "A model can improve on average while getting worse for a key segment, such as a region, device type, or demographic group, and slice-level checks catch this. Slice metrics are actually noisier than the global metric because each slice has fewer examples.",
+      "optionNotes": [
+        "Slicing partitions the same evaluation data; it does not add examples.",
+        "Slices have fewer examples, so their metrics are noisier than the overall one.",
+        "Averages can rise while a key segment gets worse, and slice metrics expose that.",
+        "Slices are computed on a held-out test set, so they do not replace it."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Illustrative: the candidate wins overall but regresses sharply on Android, which only the slice metrics reveal.",
+        "columns": [
+          "Slice",
+          "Production",
+          "Candidate"
+        ],
+        "rows": [
+          [
+            "Overall",
+            "0.883",
+            "0.886"
+          ],
+          [
+            "Desktop (50%)",
+            "0.900",
+            "0.915"
+          ],
+          [
+            "iOS (30%)",
+            "0.870",
+            "0.885"
+          ],
+          [
+            "Android (20%)",
+            "0.860",
+            "0.815"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "testing",
+        "evaluation"
+      ]
+    },
+    {
+      "id": "mlops-045",
+      "question": "A nightly training job can tolerate interruptions and resumes from checkpoints. Which choice most reduces its compute cost?",
+      "options": [
+        "Running it on spot or preemptible instances",
+        "Running it on the largest on-demand instances",
+        "Keeping a dedicated GPU cluster running 24/7",
+        "Disabling checkpoints to save on storage costs"
+      ],
+      "answer": 0,
+      "explanation": "Spot or preemptible capacity is heavily discounted compared with on-demand pricing, and checkpointing makes the occasional interruption cheap to recover from. Disabling checkpoints would save little storage while making every preemption restart the job from scratch.",
+      "optionNotes": [
+        "Spot or preemptible capacity is heavily discounted, and checkpoints make interruptions cheap to recover from.",
+        "Larger on-demand instances cost more per hour and are rarely the cheapest choice.",
+        "An always-on cluster pays for idle hours when the job is not running.",
+        "Without checkpoints every preemption restarts the job, and storage savings are negligible."
+      ],
+      "figure": {
+        "type": "bars",
+        "caption": "Illustrative relative cost of one nightly 3-hour job; real spot discounts vary by provider and region.",
+        "unit": "(relative)",
+        "items": [
+          {
+            "label": "on-demand",
+            "value": 100
+          },
+          {
+            "label": "spot + checkpoints",
+            "value": 35,
+            "highlight": true
+          },
+          {
+            "label": "always-on cluster",
+            "value": 800
+          }
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "cost",
+        "training"
+      ]
+    },
+    {
+      "id": "mlops-046",
+      "question": "Why should prompts in an LLM application be versioned?",
+      "options": [
+        "Prompt edits change behavior, so they need review and rollback",
+        "Prompts are compiled into the weights, so each version needs retraining",
+        "LLM providers reject any prompt that lacks an explicit version number",
+        "Versioning prompts reduces the number of tokens billed per request"
+      ],
+      "answer": 0,
+      "explanation": "In LLM applications the prompt functions like code: small edits can change outputs substantially, so versions should be tracked, evaluated, and easy to roll back. Prompts are inputs at inference time and are not baked into model weights.",
+      "optionNotes": [
+        "Prompts drive behavior like code does, so they need tracking, review, evaluation, and rollback.",
+        "Prompts are inference-time inputs and are not compiled into weights.",
+        "Providers do not require version numbers in prompts.",
+        "Versioning tracks changes; it does not change token counts."
+      ],
+      "figure": {
+        "type": "code",
+        "caption": "A one-line prompt edit changes behavior, so it is reviewed and released as a versioned change that can be rolled back.",
+        "language": "diff",
+        "text": "--- prompts/support.txt  (v3)\n+++ prompts/support.txt  (v4)\n You are a support assistant.\n-Answer in under 100 words.\n+Answer in under 100 words. Never promise refunds.",
+        "highlightLines": [
+          5
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "llmops",
+        "prompt-versioning"
+      ]
+    },
+    {
+      "id": "mlops-047",
+      "question": "A team edits the system prompt of a customer-support LLM assistant. What is the best way to catch regressions before release?",
+      "options": [
+        "Confirm the new prompt is shorter than the old one, so it is likely clearer",
+        "Ask the model to rate its own new prompt without running any test inputs",
+        "Release it to every user at once and then watch for incoming complaints",
+        "Score a fixed set of representative inputs with both prompts"
+      ],
+      "answer": 3,
+      "explanation": "A curated regression suite of realistic inputs, scored with rules, references, human review, or an LLM judge, shows how the change affects outputs before users see it. Asking the model to rate the prompt itself tests nothing about how it behaves on real inputs.",
+      "optionNotes": [
+        "Prompt length says nothing about answer quality.",
+        "Self-rating a prompt without test inputs measures nothing about its behavior.",
+        "Releasing to everyone first exposes all users to regressions.",
+        "A fixed, representative evaluation set scored for both prompts shows regressions before users see them."
+      ],
+      "figure": {
+        "type": "compare",
+        "caption": "Running the same evaluation cases against both prompt versions exposes a regression the new prompt introduces.",
+        "columns": [
+          "Eval case",
+          "Prompt v3",
+          "Prompt v4"
+        ],
+        "rows": [
+          [
+            "refund request",
+            "pass",
+            "pass"
+          ],
+          [
+            "angry customer",
+            "pass",
+            "fail"
+          ],
+          [
+            "billing question",
+            "pass",
+            "pass"
+          ],
+          [
+            "overall (200 cases)",
+            "92%",
+            "87%"
+          ]
+        ],
+        "highlight": 2
+      },
+      "difficulty": "medium",
+      "tags": [
+        "llmops",
+        "evaluation"
+      ]
+    },
+    {
+      "id": "mlops-048",
+      "question": "A RAG assistant keeps citing an outdated policy even though the source documents were updated last week. What is the most likely cause?",
+      "options": [
+        "The LLM's sampling temperature is set too high for factual questions",
+        "The vector index wasn't re-embedded after the documents changed",
+        "The context window is too small to hold the system prompt and query",
+        "The embedding model has fewer parameters than the generation model"
+      ],
+      "answer": 1,
+      "explanation": "Retrieval can only return what is in the index; if updated documents were never re-chunked and re-embedded, the stale text is what gets retrieved and cited. A high temperature can cause variation or hallucination, but it would not consistently surface one specific outdated document.",
+      "optionNotes": [
+        "High temperature adds variation but would not consistently cite one specific stale document.",
+        "If updated documents were never re-chunked and re-embedded, retrieval keeps returning the old text.",
+        "A too-small context window causes truncation, not outdated content.",
+        "Embedding and generation models are routinely different sizes; that is not a problem."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "When a document changes, it must be re-chunked and re-embedded into the index, or retrieval keeps serving the old version.",
+        "nodes": [
+          "policy updated",
+          {
+            "label": "re-chunk + re-embed",
+            "note": "skipped",
+            "highlight": true
+          },
+          {
+            "label": "vector index",
+            "note": "still old text"
+          },
+          "retriever",
+          "LLM answer"
+        ],
+        "edges": [
+          "should trigger",
+          "upsert",
+          "top-k",
+          "context"
+        ]
+      },
+      "difficulty": "medium",
+      "tags": [
+        "llmops",
+        "rag"
+      ]
+    },
+    {
+      "id": "mlops-049",
+      "question": "A RAG system gives wrong answers. How can you tell whether retrieval or generation is at fault?",
+      "options": [
+        "Evaluate retrieval (e.g. recall@k) separately from answer faithfulness",
+        "Measure only end-to-end accuracy, since the components don't matter",
+        "Increase k until the answers improve, then lock in that value of k",
+        "Compare token counts of retrieved chunks and of generated answers"
+      ],
+      "answer": 0,
+      "explanation": "Component-level metrics show whether the relevant passages were retrieved at all (retrieval recall/precision) and whether the answer is grounded in the retrieved context (faithfulness), isolating the failure point. Raising k may mask the issue while adding noise, cost, and latency without diagnosing it.",
+      "optionNotes": [
+        "Separate retrieval and generation metrics show whether the right passages were missed or the model misused them.",
+        "End-to-end accuracy alone cannot say which stage failed.",
+        "Raising k may mask the problem while adding noise, cost, and latency.",
+        "Token counts do not indicate relevance or faithfulness."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Scoring each stage on its own shows whether retrieval missed the right passages or the generator ignored them.",
+        "nodes": [
+          "query",
+          {
+            "label": "retriever",
+            "note": "score: recall@k",
+            "highlight": true
+          },
+          "top-k chunks",
+          {
+            "label": "generator",
+            "note": "score: faithfulness"
+          },
+          "answer"
+        ],
+        "edges": [
+          "",
+          "returns",
+          "as context",
+          ""
+        ]
+      },
+      "difficulty": "hard",
+      "tags": [
+        "llmops",
+        "rag",
+        "evaluation"
+      ]
+    },
+    {
+      "id": "mlops-050",
+      "question": "In an LLM application, what are \"guardrails\"?",
+      "options": [
+        "Fine-tuning steps that permanently erase unsafe knowledge from the weights",
+        "Input/output checks that enforce policies, like blocking PII",
+        "Hardware limits that cap the GPU memory each request is allowed to use",
+        "Caching layers that reuse earlier responses when a prompt is repeated"
+      ],
+      "answer": 1,
+      "explanation": "Guardrails are runtime checks around the model, such as filters, validators, and classifiers on inputs and outputs, that enforce safety, privacy, format, and topic policies. Fine-tuning can shift model behavior but is not a runtime check and does not guarantee unsafe knowledge is removed.",
+      "optionNotes": [
+        "Fine-tuning changes the model but is not a runtime check and does not guarantee removal of unsafe knowledge.",
+        "Guardrails are runtime checks on inputs and outputs that enforce safety, privacy, and topic policies.",
+        "GPU memory caps are resource limits, not content policies.",
+        "Response caching is a cost and latency optimization, not a safety control."
+      ],
+      "figure": {
+        "type": "flow",
+        "caption": "Guardrails sit on both sides of the model, checking what goes in and what comes out before it reaches the user.",
+        "nodes": [
+          "user input",
+          {
+            "label": "input guardrail",
+            "note": "PII, off-topic, injection"
+          },
+          "LLM",
+          {
+            "label": "output guardrail",
+            "note": "PII, policy, format",
+            "highlight": true
+          },
+          "user"
+        ],
+        "edges": [
+          "",
+          "allowed",
+          "draft",
+          "approved"
+        ]
+      },
+      "difficulty": "easy",
+      "tags": [
+        "llmops",
+        "guardrails"
+      ]
+    }
+  ]
+}
